@@ -377,4 +377,19 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
     .bp-meta-r em{grid-area:e;align-self:start}.bp-meta-r span{grid-area:l}.bp-meta-r b{grid-area:v;font-size:20px}
   }
   @media(max-width:1023px){.bp-meta{padding:10px 12px 2px}.bp-x{top:2px;right:2px;width:26px;height:26px}.bp-meta-h{padding-right:22px}}
+
+  /* cutaway dimension lines draw themselves top to bottom; on desktop A embraces the rocket from the right like a bracket */
+  .bp i.bp-len,.bp i.bp-fair{border-left-width:1px} /* `.bp i` (0,1,1) used to beat the plain .bp-len rule, so the dashed line itself was never drawn */
+  .bp-len,.bp-fair{clip-path:inset(0 -90px 100% -90px);transition:clip-path .5s var(--ease)}
+  [data-view-mode="Cutaway"] .bp-len,[data-view-mode="Cutaway"] .bp-fair{clip-path:inset(0 -90px 0 -90px);transition:clip-path 1.6s cubic-bezier(.65,0,.35,1) .45s}
+  [data-view-mode="Cutaway"] .bp-fair{transition-delay:1s;transition-duration:.9s}
+  .bp-lbl{opacity:0;transition:opacity .3s}
+  [data-view-mode="Cutaway"] .bp-lbl{opacity:1;transition:opacity .7s var(--ease) 1.4s}
+  @media(min-width:1024px){
+    .bp-len{left:auto;right:-58px}.bp i.bp-len{border-left-width:0;border-right-width:1px}
+    .bp-len::before,.bp-len::after{left:auto;right:0;width:14px}
+    .bp-len .bp-lbl{left:auto;right:-14px;translate:100% -50%}
+    .bp-fair{left:-34px}
+    [data-view-mode="Cutaway"] .hot-tip{opacity:0;transition:opacity .3s}
+  }
 </style>
