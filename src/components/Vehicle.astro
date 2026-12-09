@@ -31,8 +31,14 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
         <div class="veh-cam">
           <canvas data-frames="180" data-src="/alpha360/f" class="veh-tt w-full h-full block"></canvas>
           <div class="bp" aria-hidden="true">
-            <i class="bp-len"><b class="bp-lbl">31.7 m</b></i>
-            <i class="bp-fair"><b class="bp-lbl">5 m</b></i>
+            <i class="bp-len"><b class="bp-lbl"><em>A</em><span>31.7 m</span></b></i>
+            <i class="bp-fair"><b class="bp-lbl"><em>B</em><span>5 m</span></b></i>
+          </div>
+          <div class="bp-meta" aria-hidden="true">
+            <div class="bp-meta-h label l-sm">Blueprint · dimensions</div>
+            <div class="bp-meta-r"><em>A</em><span class="label l-sm">Overall length</span><b>31.7 m</b></div>
+            <div class="bp-meta-r"><em>B</em><span class="label l-sm">Fairing height</span><b>5 m</b></div>
+            <div class="bp-meta-r"><em>⌀</em><span class="label l-sm">Fairing diameter</span><b>2.2 m</b></div>
           </div>
           {hot.map(([st,l,t])=>(<button data-goto={st} class="hot" style={`top:${t}%`} aria-label={`${l} — details`}><b class="hot-plus">+</b><span class="hot-tip">{l}</span></button>))}
         </div>
@@ -199,11 +205,11 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
   .bp-len{left:-34px;top:2%;bottom:2%;border-left-width:1px}
   .bp-len::before,.bp-len::after,.bp-fair::before,.bp-fair::after{content:"";position:absolute;left:-5px;width:11px;border-top:1px solid var(--primary)}
   .bp-len::before{top:0}.bp-len::after{bottom:0}
-  .bp-fair{right:-66px;top:2%;height:15.8%;border-right-width:1px}
-  .bp-fair::before,.bp-fair::after{left:auto;right:-5px}.bp-fair::before{top:0}.bp-fair::after{bottom:0}
+  .bp-fair{left:-62px;top:2%;height:15.8%;border-left-width:1px}
+  .bp-fair::before{top:0}.bp-fair::after{bottom:0}
   .bp-lbl{position:absolute;white-space:nowrap;font-family:var(--font-mono);font-weight:500;font-size:11px;letter-spacing:.08em;color:var(--primary);scale:calc(1 / var(--s,1))}
   .bp-len .bp-lbl{left:-14px;top:50%;translate:-100% -50%}
-  .bp-fair .bp-lbl{right:-14px;top:50%;translate:100% -50%}
+  .bp-fair .bp-lbl{left:-14px;top:50%;translate:-100% -50%}
 
   @media(min-width:1024px){
     .veh-track{height:660vh}
@@ -328,5 +334,27 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
     [data-mode="v2"] .veh-card .veh-facts .srow{display:grid;gap:8px;border:0;border-left:1px solid var(--border);padding:4px 28px;min-width:110px;justify-items:start}
     [data-mode="v2"] .veh-card .veh-facts .srow:first-child{border-left:0}
     [data-mode="v2"] .veh-card .sval{font-size:clamp(17px,1.4vw,22px)}
+  }
+
+  /* cutaway dimensions: letters on the dimension lines, a labelled metrics card to the right of the rocket */
+  .bp-lbl{display:inline-flex;align-items:center;gap:6px}
+  .bp-lbl em,.bp-meta em{font-style:normal;display:inline-grid;place-items:center;min-width:18px;height:18px;border:1px solid var(--primary);background:#000;color:var(--primary);font-family:var(--font-mono);font-size:10px;line-height:1}
+  .bp-lbl span{background:#000;padding:2px 4px}
+  .bp-meta{position:absolute;display:none;left:calc(100% + 170px);top:39%;width:252px;padding:12px 16px 4px;background:rgb(0 0 0/.6);border-left:1px dashed var(--primary);opacity:0;pointer-events:none;transition:opacity .6s var(--ease) .3s;z-index:3}
+  [data-view-mode="Cutaway"] .bp-meta{opacity:1}
+  .bp-meta-h{color:var(--primary);padding-bottom:10px}
+  .bp-meta-r{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border-faint)}
+  .bp-meta-r span{color:var(--muted-foreground);white-space:nowrap}
+  .bp-meta-r b{font-family:var(--font-display);font-stretch:var(--display-stretch);font-weight:800;font-size:18px;letter-spacing:-.01em;text-transform:none}
+  @media(min-width:1280px){.bp-meta{display:block}.bp-lbl span{display:none}}
+  @media(max-width:1023px){
+    .bp-lbl span{display:none}
+    .bp-meta{display:block;left:calc(100% + 64px);top:36%;width:152px;padding:10px 12px 2px}
+    [data-view-mode="Cutaway"] .hot-tip{opacity:0;transition:opacity .3s}
+    .bp-meta-r span{white-space:normal}
+    .bp-len{left:-18px}.bp-fair{left:-36px}.bp-len .bp-lbl,.bp-fair .bp-lbl{left:-8px}
+    .bp-meta-h{font-size:9px;padding-bottom:6px;line-height:1.3}
+    .bp-meta-r{grid-template-columns:18px 1fr;grid-template-areas:"e l" "e v";gap:0 8px;padding:7px 0}
+    .bp-meta-r em{grid-area:e;align-self:start;min-width:16px;height:16px}.bp-meta-r span{grid-area:l;font-size:9px}.bp-meta-r b{grid-area:v;font-size:15px}
   }
 </style>
