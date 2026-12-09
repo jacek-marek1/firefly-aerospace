@@ -22,13 +22,11 @@ function init(sec: HTMLElement) {
   let hlK = 0, hlA = .5, hlB = .5;
   const applyHL = (c: HTMLCanvasElement, x: CanvasRenderingContext2D) => {
     if (hlK < .005) return;
-    const H = c.height, st = (v: number) => clamp(v / H), a = hlA * H, b = hlB * H, sft = H * .05, dim = `rgba(0,0,0,${(.6 * hlK).toFixed(3)})`;
+    const H = c.height, st = (v: number) => clamp(v / H), a = hlA * H, b = hlB * H, sft = H * .05, dim = `rgba(0,0,0,${(.6 * hlK).toFixed(3)})`, lit = `rgba(208,223,0,${(.09 * hlK).toFixed(3)})`;
     x.save(); x.globalCompositeOperation = 'source-atop';
-    const g = x.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, dim); g.addColorStop(st(a - sft), dim); g.addColorStop(st(a + sft), 'rgba(0,0,0,0)'); g.addColorStop(st(b - sft), 'rgba(0,0,0,0)'); g.addColorStop(st(b + sft), dim); g.addColorStop(1, dim);
+    const g = x.createLinearGradient(0, 0, 0, H); // one fill: dim above / below the stage, a faint accent glow inside it
+    g.addColorStop(0, dim); g.addColorStop(st(a - sft), dim); g.addColorStop(st(a + sft), lit); g.addColorStop(st(b - sft), lit); g.addColorStop(st(b + sft), dim); g.addColorStop(1, dim);
     x.fillStyle = g; x.fillRect(0, 0, c.width, H);
-    const t = x.createLinearGradient(0, a, 0, b); t.addColorStop(0, 'rgba(208,223,0,0)'); t.addColorStop(.5, `rgba(208,223,0,${(.1 * hlK).toFixed(3)})`); t.addColorStop(1, 'rgba(208,223,0,0)');
-    x.fillStyle = t; x.fillRect(0, a, c.width, b - a);
     x.restore();
   };
   sec.dataset.hint = '1'; const dismissHint = () => { if (sec.dataset.hint === '1') sec.dataset.hint = '0'; };
@@ -55,6 +53,7 @@ function init(sec: HTMLElement) {
   const KF = [{ f: .5, s: 1 }, { f: .84, s: 2.6 }, { f: .55, s: 2.3 }, { f: .31, s: 2.5 }, { f: .08, s: 2.8 }, { f: .5, s: 1 }]; // last = exit: glide back to the full view before the section un-pins
   const SEG = 5;
   let camT = 0, tgtT = 0, active = -1;
+  let jumpUntil = 0, hand = 0, clearCache = 0, frameN = 0, lastT = 0;
   let jumpTo = -1, cf = .5, cs = 1; // jumpTo: entering a stage or leaving to Overview blends the camera straight to the target, never through the stages in between
   const mapScroll = () => {
     const r = track.getBoundingClientRect(), max = track.offsetHeight - innerHeight;
@@ -85,7 +84,7 @@ function init(sec: HTMLElement) {
   sec.querySelectorAll<HTMLElement>('[data-step-nav]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const t = active + +b.dataset.stepNav!; if (t >= 1 && t <= 4) goStep(t); }));
   addEventListener('resize', () => sec.querySelectorAll<HTMLElement>('.veh-photo').forEach(p => { p.style.height = ''; p.style.aspectRatio = ''; }));
   const goStep = (k: number) => {
-    jumpTo = k;
+    jumpTo = k; jumpUntil = performance.now() + 3800; hand = 0;
     const lenis = (window as any).__lenis;
     const max = track.offsetHeight - innerHeight, top = track.getBoundingClientRect().top + scrollY;
     const y = top + (k / SEG) * max;
@@ -162,6 +161,7 @@ function init(sec: HTMLElement) {
   let lastY = scrollY;
   const loop = (t: number) => {
     requestAnimationFrame(loop);
+    const dtm = Math.min(120, lastT ? t - lastT : 16.7); lastT = t; // ms since the previous frame: all easing below is time-based, so a slow frame never slows or jolts the camera
     if (!visible) return;
     // rotation: auto-spin + scroll adds a bit, drag takes over
     const dy = scrollY - lastY; lastY = scrollY;
@@ -171,14 +171,14 @@ function init(sec: HTMLElement) {
       let tA = b0[0] + (b1[0] - b0[0]) * fr, tB = b0[1] + (b1[1] - b0[1]) * fr, tK = smooth(clamp(camT)) * smooth(clamp((4.6 - camT) / .6));
       if (jumpTo > 0) { tA = BANDS[jumpTo][0]; tB = BANDS[jumpTo][1]; tK = 1; } else if (jumpTo === 0) { tA = hlA; tB = hlB; tK = 0; } // jumping: go straight to the target band / fade out in place
       if (!(mode === 'v1' && viewMode !== 'Cutaway')) tK = 0;
-      const q = reduce ? 1 : .07; hlA += (tA - hlA) * q; hlB += (tB - hlB) * q; hlK += (tK - hlK) * q; if (tK === 0 && hlK < .004) hlK = 0; }
+      const q = reduce ? 1 : 1 - Math.exp(-dtm / 230); hlA += (tA - hlA) * q; hlB += (tB - hlB) * q; hlK += (tK - hlK) * q; if (tK === 0 && hlK < .004) hlK = 0; }
     cur += (target - cur) * .08; draw(wrapI(cur));
     // camera
     tgtT = viewMode === 'Cutaway' ? 0 : mapScroll(); // Cutaway always shows the whole vehicle, zoomed out
-    camT += (tgtT - camT) * (reduce ? 1 : .08);
+    camT += (tgtT - camT) * (reduce ? 1 : 1 - Math.exp(-dtm / 190));
     const i = Math.min(SEG - 1, Math.floor(camT)), fr = camT - i;
     const a = KF[i], b = KF[i + 1]; let f = a.f + (b.f - a.f) * fr, s = a.s + (b.s - a.s) * fr;
-    if (jumpTo >= 0) { const kf = KF[jumpTo], kk = reduce ? 1 : .09; cf += (kf.f - cf) * kk; cs += (kf.s - cs) * kk; f = cf; s = cs; if (reduce || (Math.abs(camT - jumpTo) < .12 && Math.abs(cf - kf.f) < .03 && Math.abs(cs - kf.s) < .08)) jumpTo = -1; } else { cf = f; cs = s; }
+    if (jumpTo >= 0) { const kf = KF[jumpTo], kk = reduce ? 1 : 1 - Math.exp(-dtm / 170); cf += (kf.f - cf) * kk; cs += (kf.s - cs) * kk; f = cf; s = cs; if (reduce || performance.now() > jumpUntil || (Math.abs(camT - jumpTo) < .03 && Math.abs(cf - kf.f) < .01 && Math.abs(cs - kf.s) < .03)) { jumpTo = -1; hand = reduce ? 0 : 1; } } else { if (hand > .01) { f += (cf - f) * hand; s += (cs - s) * hand; hand *= Math.pow(.88, dtm / 16.7); } else hand = 0; cf = f; cs = s; } // hand-off: the small leftover between blend and scroll camera fades out instead of snapping
     const Hh = stage.clientHeight, ty = -(f - .5) * Hh * s;
     cam.style.transform = `translate3d(0,${ty.toFixed(1)}px,0) scale(${s.toFixed(3)})`;
     cam.style.setProperty('--s', s.toFixed(3));
@@ -217,8 +217,8 @@ function init(sec: HTMLElement) {
           const hr = h.getBoundingClientRect(), pr = p.getBoundingClientRect(), cr = sticky.getBoundingClientRect();
           const x0 = hr.right - cr.left + 2, y0 = hr.top + hr.height / 2 - cr.top, x2 = pr.left - cr.left, y2 = pr.top - cr.top + 26;
           // vertical leg must clear every hotspot label (never cross text)
-          let clear = x0 + 24;
-          hots.forEach(hh => [hh, ...Array.from(hh.querySelectorAll<HTMLElement>('*'))].forEach(el => { const r = el.getBoundingClientRect(); if (r.width && r.right - cr.left + 18 > clear) clear = r.right - cr.left + 18; }));
+          if (frameN++ % 4 === 0) { let cx = 0; hots.forEach(hh => [hh, ...Array.from(hh.querySelectorAll<HTMLElement>('*'))].forEach(el => { const r = el.getBoundingClientRect(); if (r.width && r.right - cr.left + 18 > cx) cx = r.right - cr.left + 18; })); clearCache = cx; }
+          const clear = Math.max(x0 + 24, clearCache);
           const x1 = Math.min(Math.max(clear, x0 + (x2 - x0) * .18), x2 - 14);
           linkPath.setAttribute('d', `M${x0.toFixed(1)} ${y0.toFixed(1)}H${x1.toFixed(1)}V${y2.toFixed(1)}H${(x2 - 4).toFixed(1)}`);
           const e = 1 - Math.pow(1 - bestK, 3);
@@ -245,7 +245,7 @@ function init(sec: HTMLElement) {
         const t = smooth(clamp((q - .6) / .4)); frameEl.style.setProperty('--fc', `rgb(${(208 + 47 * t).toFixed(0)} ${(223 + 32 * t).toFixed(0)} ${(255 * t).toFixed(0)} / ${(1 - .4 * t).toFixed(2)})`); } // accent flash → settles to white
     }
     if (bpMeta) { // Cutaway: the dimensions card takes the place of the right data column (no overlap with any values)
-      if (isDesktop() && viewMode === 'Cutaway') { const rr = rightCol.getBoundingClientRect(), cr = sticky.getBoundingClientRect(); bpMeta.style.left = (rr.right - cr.left - bpMeta.offsetWidth).toFixed(1) + 'px'; bpMeta.style.top = (rr.top - cr.top).toFixed(1) + 'px'; }
+      if (isDesktop() && viewMode === 'Cutaway') { const sr = stage.getBoundingClientRect(), cr = sticky.getBoundingClientRect(); bpMeta.style.left = Math.min(sr.right - cr.left + 132, cr.width - bpMeta.offsetWidth - 24).toFixed(1) + 'px'; bpMeta.style.top = (sr.top - cr.top + sr.height / 2 - bpMeta.offsetHeight / 2).toFixed(1) + 'px'; }
       else { bpMeta.style.left = ''; bpMeta.style.top = ''; }
     }
     altEl.textContent = String(Math.round(300 * Math.min(camT, 4) / 4)).padStart(3, '0');
