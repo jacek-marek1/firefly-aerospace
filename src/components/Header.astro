@@ -20,7 +20,7 @@ const mega = NAV.filter(n=>n.links);
     </nav>
   </div>
   {mega.map(n=>(
-  <div id={`mega-${n.key}`} class="mega hidden absolute inset-x-0 top-full bg-background/90 backdrop-blur-[20px] border-b border-border">
+  <div id={`mega-${n.key}`} class="mega hidden absolute inset-x-0 top-full bg-background/90 backdrop-blur-[12px] border-b border-border">
     <div class="wrap pt-10 pb-14 grid grid-cols-2 gap-20">
       <div>
         <span class="eyebrow label l-sm">{n.label}</span>
@@ -38,10 +38,13 @@ const mega = NAV.filter(n=>n.links);
   @media(max-width:1023px){#site-header{margin-bottom:0!important;background:#000!important;border-bottom-color:var(--border)!important}}
   #site-header{margin-bottom:-72px;background:transparent;transition:background-color .4s var(--ease),backdrop-filter .4s;border-bottom:1px solid transparent}
   @media(min-width:1024px){#site-header{margin-bottom:-89px}}
-  #site-header.is-solid,#site-header:has(.mega:not(.hidden)){background:rgb(0 0 0/.8);backdrop-filter:blur(20px);border-bottom-color:var(--border)}
-  .nav-link.is-open{color:var(--primary)}
-  .nav-link{color:var(--foreground);transition:color .2s}
-  .nav-link:hover,.nav-link.is-active{color:var(--primary)}
+  #site-header.is-solid,#site-header:has(.mega:not(.hidden)){background:rgb(0 0 0/.8);backdrop-filter:blur(12px);border-bottom-color:var(--border)}
+  /* Version B: links rest at .7 and lift to full white on hover/focus; chevron turns when the mega menu is open */
+  .nav-link{color:var(--foreground);opacity:.7;transition:opacity .2s,color .25s}
+  .nav-link:hover,.nav-link:focus-visible,.nav-link.is-open,.nav-link.is-active{opacity:1}
+  .nav-link.is-active{color:var(--primary)}
+  .nav-link :global(.material-symbols-outlined){transition:transform .3s var(--ease-out)}
+  .nav-link.is-open :global(.material-symbols-outlined){transform:rotate(180deg)}
   .nav-link.is-active::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--primary)}
   .mega-item:hover{background:var(--surface-hover)}
 </style>

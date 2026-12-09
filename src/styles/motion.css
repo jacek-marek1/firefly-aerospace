@@ -110,3 +110,6 @@ html.embed .ver-toggle,html.embed .mob-frame{display:none}
 .car-b{display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--border-strong);background:#000;color:#fff;cursor:pointer;transition:background .25s,color .25s,opacity .25s}
 .car-b:hover:not(:disabled){background:var(--primary);color:#000;border-color:var(--primary)}.car-b:disabled{opacity:.3;cursor:default}
 .car-bars i{display:block;flex:1;max-width:64px;height:2px;background:rgb(255 255 255/.2);transition:background .3s}.car-bars i.on{background:#fff}
+
+/* Version B hover language: footer links rest at .7 and go to 1;  */
+.f-link{opacity:.7;transition:opacity .2s}.f-link:hover,.f-link:focus-visible{opacity:1}

@@ -34,7 +34,7 @@ const word = 'FIREFLY'.split('');
         </form>
       </div>
       <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-x-5 gap-y-10 content-start xl:pt-2">
-        {cols.map(([h,l])=>(<div><h5 class="label l-sm text-white/55 mb-6">{h}</h5><ul class="grid gap-3.5">{l.map(([x,ext])=><li><a href="#" class="text-[15px] text-white hover:text-primary transition-colors inline-flex items-center gap-2">{x}{ext&&<Icon n="arrow_outward"/>}</a></li>)}</ul></div>))}
+        {cols.map(([h,l])=>(<div><h5 class="label l-sm text-white/55 mb-6">{h}</h5><ul class="grid gap-3.5">{l.map(([x,ext])=><li><a href="#" class="f-link text-[15px] text-white inline-flex items-center gap-2">{x}{ext&&<Icon n="arrow_outward"/>}</a></li>)}</ul></div>))}
       </div>
     </div>
 
@@ -42,7 +42,7 @@ const word = 'FIREFLY'.split('');
       <span class="text-[var(--muted-foreground)] inline-flex items-center gap-3">Headquarters, Leander, Texas
         <i aria-hidden="true" class="inline-block w-4 h-[11px] flag"></i></span>
       <span class="flex flex-wrap gap-x-7 gap-y-3 lg:justify-center">
-        {social.map(([n,p])=>(<a href="#" class="inline-flex items-center gap-2 text-white hover:text-primary transition-colors"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" set:html={p}/>{n}</a>))}
+        {social.map(([n,p])=>(<a href="#" class="f-link inline-flex items-center gap-2 text-white"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" set:html={p}/>{n}</a>))}
       </span>
       <span class="flex gap-8 lg:justify-end text-[var(--muted-foreground)]">
         <a href="#" class="inline-flex items-center gap-1 hover:text-white">Terms and conditions<Icon n="south_east"/></a>

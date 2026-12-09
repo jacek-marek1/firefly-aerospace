@@ -64,7 +64,7 @@ h1,h2,h3,h4,.display,.h-lg,.h-sm,.t-sm{text-transform:uppercase}
   display:inline-flex;align-items:center;justify-content:center;gap:8px;height:41px;padding:var(--py) var(--pr) var(--py) var(--pl);
   font-family:var(--font-mono);font-weight:500;font-size:12px;line-height:1;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
   color:var(--fg);background-color:var(--bg);cursor:pointer;position:relative;
-  transition:background-color .25s var(--ease),color .25s var(--ease),filter .25s;
+  transition:background-color .2s var(--ease-out),color .2s var(--ease-out),filter .2s var(--ease-out);
   clip-path:polygon(0 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%);
   /* optional 1px border that follows the chamfer (outline / disabled) */
   background-image:
