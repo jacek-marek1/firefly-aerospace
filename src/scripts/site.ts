@@ -83,16 +83,18 @@ document.querySelectorAll<HTMLFormElement>('[data-newsletter]').forEach(f=>f.add
   hi&&!hi.complete?hi.addEventListener('load',tick,{once:true}):tick();
   document.fonts.ready.then(tick);
   const rk=new Image();rk.onload=rk.onerror=tick;rk.src='/alpha360/f0000.png';
-  const MIN=1500,t0=performance.now();let shown=0;
+  const MIN=950,t0=performance.now();let shown=0;
   const labels=['Systems check','Fueling','Engine chill','Pressurization','Ignition'];
+  let last=performance.now();
   const frame=()=>{
-    const t=Math.min(1,(performance.now()-t0)/MIN),time=1-Math.pow(1-t,2.2),real=loaded/tasks;
+    const now=performance.now(),dt=Math.min(600,now-last);last=now; // frame-rate independent easing
+    const t=Math.min(1,(now-t0)/MIN),time=1-Math.pow(1-t,2.2),real=loaded/tasks;
     const target=Math.min(time,real<1?Math.min(.9,real):1);
-    shown+= (target-shown)*.18; if(target>=1&&shown>.995)shown=1;
+    shown+= (target-shown)*(1-Math.exp(-dt/70)); if(target>=1&&shown>.995)shown=1;
     bar.style.transform=`scaleX(${shown})`;pct.textContent=String(Math.round(shown*100)).padStart(3,'0')+'%';
     st.textContent=shown>=1?'Liftoff':labels[Math.min(labels.length-1,Math.floor(shown*labels.length))];
     if(shown<1){requestAnimationFrame(frame);return}
-    setTimeout(()=>{pl.classList.add('done');document.body.style.overflow='';setTimeout(go,350);setTimeout(()=>pl.remove(),1400)},200);
+    setTimeout(()=>{pl.classList.add('done');document.body.style.overflow='';go();setTimeout(()=>pl.remove(),1100)},60); // hero starts while the black screen is still fading, no hard cut
   };
   requestAnimationFrame(frame);
 })();
