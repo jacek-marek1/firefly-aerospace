@@ -265,9 +265,9 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
   /* first-use hint: stays until the visitor drags, picks a stage or scrolls into one */
   .veh-peek{display:block;position:absolute;left:0;right:0;bottom:26px;text-align:center;color:var(--muted-foreground);transition:opacity .5s var(--ease);z-index:6;pointer-events:none}
   .veh[data-hint="0"] .veh-peek{opacity:0}
-  .veh[data-hint="1"] .hot:not(.is-active)::after{content:"";position:absolute;inset:-1px;border:1px solid var(--primary);pointer-events:none;animation:hot-ping 2.4s cubic-bezier(.2,.7,.2,1) infinite}
-  .veh[data-hint="1"] .hot:nth-of-type(2)::after{animation-delay:.3s}.veh[data-hint="1"] .hot:nth-of-type(3)::after{animation-delay:.6s}.veh[data-hint="1"] .hot:nth-of-type(4)::after{animation-delay:.9s}
-  @keyframes hot-ping{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(2.1);opacity:0}}
+  .veh[data-hint="1"] .hot:not(.is-active)::after{content:"";position:absolute;inset:-1px;border:1px solid var(--primary);pointer-events:none;animation:hot-ping 7s cubic-bezier(.25,.6,.3,1) infinite}
+  .veh[data-hint="1"] .hot:nth-of-type(2)::after{animation-delay:.5s}.veh[data-hint="1"] .hot:nth-of-type(3)::after{animation-delay:1s}.veh[data-hint="1"] .hot:nth-of-type(4)::after{animation-delay:1.5s}
+  @keyframes hot-ping{0%{transform:scale(1);opacity:.5}22%,100%{transform:scale(1.9);opacity:0}}
   @media(prefers-reduced-motion:reduce){.veh[data-hint="1"] .hot::after{animation:none!important;opacity:0}}
   .acc{border-top:1px solid var(--border)}.acc:last-child{border-bottom:1px solid var(--border)}
   .acc-s{display:flex;justify-content:space-between;align-items:center;height:48px;cursor:pointer;list-style:none;color:var(--muted-foreground)}
