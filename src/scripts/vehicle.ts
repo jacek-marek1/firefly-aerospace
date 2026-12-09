@@ -55,7 +55,7 @@ function init(sec: HTMLElement) {
   const KF = [{ f: .5, s: 1 }, { f: .84, s: 2.6 }, { f: .55, s: 2.3 }, { f: .31, s: 2.5 }, { f: .08, s: 2.8 }, { f: .5, s: 1 }]; // last = exit: glide back to the full view before the section un-pins
   const SEG = 5;
   let camT = 0, tgtT = 0, active = -1;
-  let closing = false, cf = .5, cs = 1; // closing: X / Esc / Overview zoom straight out instead of sweeping back through every stage
+  let jumpTo = -1, cf = .5, cs = 1; // jumpTo: entering a stage or leaving to Overview blends the camera straight to the target, never through the stages in between
   const mapScroll = () => {
     const r = track.getBoundingClientRect(), max = track.offsetHeight - innerHeight;
     const t = clamp(-r.top / max) * SEG, i = Math.min(SEG - 1, Math.floor(t)), fr = t - i;
@@ -85,7 +85,7 @@ function init(sec: HTMLElement) {
   sec.querySelectorAll<HTMLElement>('[data-step-nav]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const t = active + +b.dataset.stepNav!; if (t >= 1 && t <= 4) goStep(t); }));
   addEventListener('resize', () => sec.querySelectorAll<HTMLElement>('.veh-photo').forEach(p => { p.style.height = ''; p.style.aspectRatio = ''; }));
   const goStep = (k: number) => {
-    closing = k === 0 && active > 0;
+    jumpTo = k;
     const lenis = (window as any).__lenis;
     const max = track.offsetHeight - innerHeight, top = track.getBoundingClientRect().top + scrollY;
     const y = top + (k / SEG) * max;
@@ -153,7 +153,7 @@ function init(sec: HTMLElement) {
   };
 
   // ---------- main loop ----------
-  addEventListener('wheel', () => { closing = false; }, { passive: true }); addEventListener('touchstart', () => { closing = false; }, { passive: true });
+  addEventListener('wheel', () => { jumpTo = -1; }, { passive: true }); addEventListener('touchstart', () => { jumpTo = -1; }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'Escape' && active > 0 && visible && !document.querySelector('.mega:not(.hidden)')) goStep(0); }); // Esc closes the open stage card
   const altEl = sec.querySelector<HTMLElement>('.veh-altv')!;
   let lastY = scrollY;
@@ -165,8 +165,9 @@ function init(sec: HTMLElement) {
     if (!drag) { if (!reduce && performance.now() > resumeAt) target += .2; target += dy * .05; }
     { // scroll-driven: strength and band follow the camera continuously (no stage-to-stage jumps), then a little inertia on top
       const ct = clamp(camT, 1, 4), i0 = Math.min(3, Math.floor(ct)), fr = smooth(ct - i0), b0 = BANDS[i0], b1 = BANDS[i0 + 1];
-      const tA = b0[0] + (b1[0] - b0[0]) * fr, tB = b0[1] + (b1[1] - b0[1]) * fr;
-      const tK = mode === 'v1' && viewMode !== 'Cutaway' && !closing ? smooth(clamp(camT)) * smooth(clamp((4.6 - camT) / .6)) : 0;
+      let tA = b0[0] + (b1[0] - b0[0]) * fr, tB = b0[1] + (b1[1] - b0[1]) * fr, tK = smooth(clamp(camT)) * smooth(clamp((4.6 - camT) / .6));
+      if (jumpTo > 0) { tA = BANDS[jumpTo][0]; tB = BANDS[jumpTo][1]; tK = 1; } else if (jumpTo === 0) { tA = hlA; tB = hlB; tK = 0; } // jumping: go straight to the target band / fade out in place
+      if (!(mode === 'v1' && viewMode !== 'Cutaway')) tK = 0;
       const q = reduce ? 1 : .07; hlA += (tA - hlA) * q; hlB += (tB - hlB) * q; hlK += (tK - hlK) * q; if (tK === 0 && hlK < .004) hlK = 0; }
     cur += (target - cur) * .08; draw(wrapI(cur));
     // camera
@@ -174,14 +175,14 @@ function init(sec: HTMLElement) {
     camT += (tgtT - camT) * (reduce ? 1 : .08);
     const i = Math.min(SEG - 1, Math.floor(camT)), fr = camT - i;
     const a = KF[i], b = KF[i + 1]; let f = a.f + (b.f - a.f) * fr, s = a.s + (b.s - a.s) * fr;
-    if (closing) { const kk = reduce ? 1 : .09; cf += (.5 - cf) * kk; cs += (1 - cs) * kk; f = cf; s = cs; if (reduce || (camT < .12 && Math.abs(cf - .5) < .03 && Math.abs(cs - 1) < .08)) closing = false; } else { cf = f; cs = s; }
+    if (jumpTo >= 0) { const kf = KF[jumpTo], kk = reduce ? 1 : .09; cf += (kf.f - cf) * kk; cs += (kf.s - cs) * kk; f = cf; s = cs; if (reduce || (Math.abs(camT - jumpTo) < .12 && Math.abs(cf - kf.f) < .03 && Math.abs(cs - kf.s) < .08)) jumpTo = -1; } else { cf = f; cs = s; }
     const Hh = stage.clientHeight, ty = -(f - .5) * Hh * s;
     cam.style.transform = `translate3d(0,${ty.toFixed(1)}px,0) scale(${s.toFixed(3)})`;
     cam.style.setProperty('--s', s.toFixed(3));
     if (poi) { const w = stage.clientWidth * s; poi.style.width = (w * 1.3).toFixed(0) + 'px'; poi.style.height = (w * .95).toFixed(0) + 'px'; }
     if (glow) glow.style.transform = `translate3d(${(smx * 40).toFixed(1)}px,0,0)`;
     stage.style.setProperty('--s', s.toFixed(3));
-    setActive(closing || camT > 4.5 ? 0 : Math.round(camT));
+    setActive(jumpTo >= 0 ? jumpTo : camT > 4.5 ? 0 : Math.round(camT));
     if (isDesktop()) {
       let best = -1, bestK = 0;
       best2 = -1; bestK2 = 0;
