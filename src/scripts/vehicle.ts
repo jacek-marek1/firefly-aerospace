@@ -53,7 +53,7 @@ function init(sec: HTMLElement) {
   const KF = [{ f: .5, s: 1 }, { f: .84, s: 2.6 }, { f: .55, s: 2.3 }, { f: .31, s: 2.5 }, { f: .08, s: 2.8 }, { f: .5, s: 1 }]; // last = exit: glide back to the full view before the section un-pins
   const SEG = 5;
   let camT = 0, tgtT = 0, active = -1;
-  let jumpUntil = 0, hand = 0, clearCache = 0, frameN = 0, lastT = 0;
+  let jumpUntil = 0, hand = 0, clearCache = 0, frameN = 0, lastT = 0, calmUntil = 0;
   let jumpTo = -1, cf = .5, cs = 1; // jumpTo: entering a stage or leaving to Overview blends the camera straight to the target, never through the stages in between
   const mapScroll = () => {
     const r = track.getBoundingClientRect(), max = track.offsetHeight - innerHeight;
@@ -164,7 +164,8 @@ function init(sec: HTMLElement) {
     const dtm = Math.min(120, lastT ? t - lastT : 16.7); lastT = t; // ms since the previous frame: all easing below is time-based, so a slow frame never slows or jolts the camera
     if (!visible) return;
     // rotation: auto-spin + scroll adds a bit, drag takes over
-    const dy = scrollY - lastY; lastY = scrollY;
+    // the scroll that goStep() triggers is only a camera move: it must not spin the rocket or streak the stars (that was the little "pulse" after leaving / switching a stage)
+    const progScroll = jumpTo >= 0 || performance.now() < calmUntil, dy = progScroll ? 0 : scrollY - lastY; lastY = scrollY;
     if (!drag) { if (!reduce && performance.now() > resumeAt) target += .2; target += dy * .05; }
     { // scroll-driven: strength and band follow the camera continuously (no stage-to-stage jumps), then a little inertia on top
       const ct = clamp(camT, 1, 4), i0 = Math.min(3, Math.floor(ct)), fr = smooth(ct - i0), b0 = BANDS[i0], b1 = BANDS[i0 + 1];
@@ -178,7 +179,7 @@ function init(sec: HTMLElement) {
     camT += (tgtT - camT) * (reduce ? 1 : 1 - Math.exp(-dtm / 190));
     const i = Math.min(SEG - 1, Math.floor(camT)), fr = camT - i;
     const a = KF[i], b = KF[i + 1]; let f = a.f + (b.f - a.f) * fr, s = a.s + (b.s - a.s) * fr;
-    if (jumpTo >= 0) { const kf = KF[jumpTo], kk = reduce ? 1 : 1 - Math.exp(-dtm / 170); cf += (kf.f - cf) * kk; cs += (kf.s - cs) * kk; f = cf; s = cs; if (reduce || performance.now() > jumpUntil || (Math.abs(camT - jumpTo) < .03 && Math.abs(cf - kf.f) < .01 && Math.abs(cs - kf.s) < .03)) { jumpTo = -1; hand = reduce ? 0 : 1; } } else { if (hand > .01) { f += (cf - f) * hand; s += (cs - s) * hand; hand *= Math.pow(.88, dtm / 16.7); } else hand = 0; cf = f; cs = s; } // hand-off: the small leftover between blend and scroll camera fades out instead of snapping
+    if (jumpTo >= 0) { const kf = KF[jumpTo], kk = reduce ? 1 : 1 - Math.exp(-dtm / 170); cf += (kf.f - cf) * kk; cs += (kf.s - cs) * kk; f = cf; s = cs; if (reduce || performance.now() > jumpUntil || (Math.abs(camT - jumpTo) < .03 && Math.abs(cf - kf.f) < .01 && Math.abs(cs - kf.s) < .03)) { jumpTo = -1; hand = reduce ? 0 : 1; calmUntil = performance.now() + 700; } } else { if (hand > .01) { f += (cf - f) * hand; s += (cs - s) * hand; hand *= Math.pow(.88, dtm / 16.7); } else hand = 0; cf = f; cs = s; } // hand-off: the small leftover between blend and scroll camera fades out instead of snapping
     const Hh = stage.clientHeight, ty = -(f - .5) * Hh * s;
     cam.style.transform = `translate3d(0,${ty.toFixed(1)}px,0) scale(${s.toFixed(3)})`;
     cam.style.setProperty('--s', s.toFixed(3));
