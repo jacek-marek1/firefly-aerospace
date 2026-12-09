@@ -16,6 +16,22 @@ function init(sec: HTMLElement) {
   const N = +cv.dataset.frames!, src = cv.dataset.src!, ctx = cv.getContext('2d')!;
   const imgs = frameCache;
   let cur = 0, target = 0, drag = false, lx = 0, resumeAt = 0, visible = false;
+  let sx0 = 0, sy0 = 0, moved = 0;
+  // V1: the stage you are looking at stays lit, the rest of the rocket dims (fractions of the rocket image, top = 0)
+  const BANDS: Record<number, [number, number]> = { 1: [.66, .97], 2: [.44, .66], 3: [.17, .44], 4: [.03, .17] };
+  let hlK = 0, hlA = .5, hlB = .5;
+  const applyHL = (c: HTMLCanvasElement, x: CanvasRenderingContext2D) => {
+    if (hlK < .005) return;
+    const H = c.height, st = (v: number) => clamp(v / H), a = hlA * H, b = hlB * H, sft = H * .018, dim = `rgba(0,0,0,${(.66 * hlK).toFixed(3)})`;
+    x.save(); x.globalCompositeOperation = 'source-atop';
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, dim); g.addColorStop(st(a - sft), dim); g.addColorStop(st(a + sft), 'rgba(0,0,0,0)'); g.addColorStop(st(b - sft), 'rgba(0,0,0,0)'); g.addColorStop(st(b + sft), dim); g.addColorStop(1, dim);
+    x.fillStyle = g; x.fillRect(0, 0, c.width, H);
+    const t = x.createLinearGradient(0, a, 0, b); t.addColorStop(0, 'rgba(208,223,0,0)'); t.addColorStop(.5, `rgba(208,223,0,${(.1 * hlK).toFixed(3)})`); t.addColorStop(1, 'rgba(208,223,0,0)');
+    x.fillStyle = t; x.fillRect(0, a, c.width, b - a);
+    x.restore();
+  };
+  sec.dataset.hint = '1'; const dismissHint = () => { if (sec.dataset.hint === '1') sec.dataset.hint = '0'; };
   cv.width = 400; cv.height = 3000;
   const ok = (im?: HTMLImageElement) => !!im && im.complete && im.naturalWidth > 0;
   const wrapI = (v: number) => ((v % N) + N) % N;
@@ -24,12 +40,13 @@ function init(sec: HTMLElement) {
     if (!ok(A)) return;
     ctx.clearRect(0, 0, cv.width, cv.height); ctx.globalAlpha = 1; ctx.drawImage(A, 0, 0, cv.width, cv.height);
     if (f > .001 && ok(B)) { ctx.globalAlpha = f; ctx.drawImage(B, 0, 0, cv.width, cv.height); ctx.globalAlpha = 1; }
+    applyHL(cv, ctx);
   };
   if (!imgs.length) for (let i = 0; i < N; i++) { const im = new Image(); im.src = `${src}${String(i).padStart(4, '0')}.png`; imgs.push(im); }
   imgs[0].addEventListener('load', () => draw(0)); draw(0);
-  stage.addEventListener('pointerdown', e => { if ((e.target as HTMLElement).closest('.hot')) return; drag = true; lx = e.clientX; stage.setPointerCapture(e.pointerId); stage.style.cursor = 'grabbing'; });
-  stage.addEventListener('pointermove', e => { if (!drag) return; target -= (e.clientX - lx) * .4; lx = e.clientX; });
-  const up = () => { drag = false; stage.style.cursor = 'grab'; resumeAt = performance.now() + 1500; };
+  stage.addEventListener('pointerdown', e => { if ((e.target as HTMLElement).closest('.hot')) return; drag = true; dismissHint(); sx0 = e.clientX; sy0 = e.clientY; moved = 0; lx = e.clientX; stage.setPointerCapture(e.pointerId); stage.style.cursor = 'grabbing'; });
+  stage.addEventListener('pointermove', e => { if (!drag) return; moved = Math.max(moved, Math.hypot(e.clientX - sx0, e.clientY - sy0)); target -= (e.clientX - lx) * .4; lx = e.clientX; });
+  const up = (e: Event) => { const was = drag; drag = false; stage.style.cursor = 'grab'; resumeAt = performance.now() + 1500; if (was && e.type === 'pointerup' && moved < 6 && active > 0) goStep(0); }; // a plain tap on the empty stage closes the open stage card
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(sec);
 
@@ -62,6 +79,7 @@ function init(sec: HTMLElement) {
     syncSeg();
     sec.querySelectorAll<HTMLButtonElement>('[data-step-nav]').forEach(b => { const t = n + +b.dataset.stepNav!; b.disabled = t < 1 || t > 4; });
     sec.dataset.open = n > 0 ? '1' : '';
+    if (n > 0) dismissHint();
   };
   sec.querySelectorAll<HTMLElement>('[data-step-nav]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const t = active + +b.dataset.stepNav!; if (t >= 1 && t <= 4) goStep(t); }));
   addEventListener('resize', () => sec.querySelectorAll<HTMLElement>('.veh-photo').forEach(p => { p.style.height = ''; p.style.aspectRatio = ''; }));
@@ -133,6 +151,7 @@ function init(sec: HTMLElement) {
   };
 
   // ---------- main loop ----------
+  addEventListener('keydown', e => { if (e.key === 'Escape' && active > 0 && visible && !document.querySelector('.mega:not(.hidden)')) goStep(0); }); // Esc closes the open stage card
   const altEl = sec.querySelector<HTMLElement>('.veh-altv')!;
   let lastY = scrollY;
   const loop = (t: number) => {
@@ -141,6 +160,7 @@ function init(sec: HTMLElement) {
     // rotation: auto-spin + scroll adds a bit, drag takes over
     const dy = scrollY - lastY; lastY = scrollY;
     if (!drag) { if (!reduce && performance.now() > resumeAt) target += .2; target += dy * .05; }
+    { const want = mode === 'v1' && viewMode !== 'Cutaway' && active > 0 ? 1 : 0, band = BANDS[active]; if (band) { hlA += (band[0] - hlA) * .12; hlB += (band[1] - hlB) * .12; } hlK += (want - hlK) * (reduce ? 1 : .1); if (!want && hlK < .005) hlK = 0; }
     cur += (target - cur) * .08; draw(wrapI(cur));
     // camera
     tgtT = viewMode === 'Cutaway' ? 0 : mapScroll(); // Cutaway always shows the whole vehicle, zoomed out
@@ -160,26 +180,13 @@ function init(sec: HTMLElement) {
       panels.forEach((p, i) => {
         const n = +p.dataset.step!; if (n === 0) return;
         const tg = n === active ? 1 : 0; k[i] += (tg - k[i]) * (reduce ? 1 : mode === 'v2' ? .07 : .14); if (Math.abs(tg - k[i]) < .003) k[i] = tg;
-        if (k[i] <= 0) { if (p.style.visibility !== 'hidden') { p.style.visibility = 'hidden'; p.style.opacity = '0'; p.style.clipPath = ''; if (mode === 'v2') { p.style.width = '0'; p.style.height = '0'; } } return; }
+        if (k[i] <= 0) { if (p.style.visibility !== 'hidden') { p.style.visibility = 'hidden'; p.style.opacity = '0'; p.style.clipPath = ''; } return; }
         const h = hots.find(x => +x.dataset.goto! === n)!, hr = h.getBoundingClientRect(), cr = sticky.getBoundingClientRect();
         const e = mode === 'v2' ? smooth(k[i]) : 1 - Math.pow(1 - k[i], 3), c = 1 - e;
         if (k[i] > bestK) { bestK = k[i]; best = i; best2 = i; bestK2 = k[i]; }
         if (mode === 'v2') {
-          // V2: the "+" grows into the card and lands in the right column (same layout as V1, more room)
-          const inner = p.querySelector<HTMLElement>('.veh-card-in')!, rr = rightCol.getBoundingClientRect();
-          const fw = Math.min(rr.width, cr.width - 48); inner.style.width = fw + 'px';
-          // never overlap the tabs: card starts below them; if it is too tall for the screen, the photo shrinks to fit
-          const tabs = sec.querySelector<HTMLElement>('.veh-head .border'), minTop = Math.max(96, (tabs ? tabs.getBoundingClientRect().bottom - cr.top : 96) + 44), avail = cr.height - minTop - 72;
-          let fh = inner.offsetHeight + 2;
-          const ph = inner.querySelector<HTMLElement>('.veh-photo');
-          if (ph && fh > avail + 1) { ph.style.height = Math.max(70, ph.offsetHeight - (fh - avail)) + 'px'; ph.style.aspectRatio = 'auto'; fh = inner.offsetHeight + 2; }
-          const fl = rr.left - cr.left + (rr.width - fw), ft = clamp(rr.top - cr.top + 32, minTop, Math.max(minTop, cr.height - fh - 72));
-          const pl = hr.left - cr.left, pt = hr.top - cr.top, L = (a: number, b: number) => a + (b - a) * e;
-          p.style.left = L(pl, fl).toFixed(1) + 'px'; p.style.top = L(pt, ft).toFixed(1) + 'px';
-          p.style.width = L(hr.width, fw).toFixed(1) + 'px'; p.style.height = L(hr.height, fh).toFixed(1) + 'px';
-          p.style.setProperty('--ch', Math.min(24, .3 * Math.min(L(hr.width, fw), L(hr.height, fh))).toFixed(1) + 'px');
-          p.style.visibility = 'visible'; p.style.opacity = String(clamp(e / .3)); // soft fade-in, no colour flash
-          p.style.setProperty('--ci', String(clamp((e - .55) / .45)));
+          // V2: the stage caption rises into a bar along the bottom of the scene (like a film caption) - the rocket stays fully visible
+          p.style.visibility = 'visible'; p.style.opacity = String(clamp(e / .5)); p.style.setProperty('--rise', ((1 - e) * 28).toFixed(1) + 'px');
         } else {
           // V1: card in the right column unfolds from the "+" point; a pointer line links them
           const pr = p.getBoundingClientRect(), px = hr.left + hr.width / 2, py = hr.top + hr.height / 2;

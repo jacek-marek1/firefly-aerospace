@@ -38,7 +38,7 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
         </div>
       </div>
 
-      <div class="veh-peek label l-sm" aria-hidden="true">Scroll to climb · tap + for details</div>
+      <div class="veh-peek label l-sm" aria-hidden="true">Drag to rotate · Scroll to climb · Select + for details</div>
 
       <div class="veh-ui">
         <div class="veh-head wrap">
@@ -255,7 +255,14 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
   }
 
   /* ---------- mobile: pinned rocket on top, stage card as a bottom sheet, specs in an accordion ---------- */
-  .veh-specs,.veh-peek,.veh-sheet-x{display:none}
+  .veh-specs,.veh-sheet-x{display:none}
+  /* first-use hint: stays until the visitor drags, picks a stage or scrolls into one */
+  .veh-peek{display:block;position:absolute;left:0;right:0;bottom:26px;text-align:center;color:var(--muted-foreground);transition:opacity .5s var(--ease);z-index:6;pointer-events:none}
+  .veh[data-hint="0"] .veh-peek{opacity:0}
+  .veh[data-hint="1"] .hot:not(.is-active)::after{content:"";position:absolute;inset:-1px;border:1px solid var(--primary);pointer-events:none;animation:hot-ping 2.4s cubic-bezier(.2,.7,.2,1) infinite}
+  .veh[data-hint="1"] .hot:nth-of-type(2)::after{animation-delay:.3s}.veh[data-hint="1"] .hot:nth-of-type(3)::after{animation-delay:.6s}.veh[data-hint="1"] .hot:nth-of-type(4)::after{animation-delay:.9s}
+  @keyframes hot-ping{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(2.1);opacity:0}}
+  @media(prefers-reduced-motion:reduce){.veh[data-hint="1"] .hot::after{animation:none!important;opacity:0}}
   .acc{border-top:1px solid var(--border)}.acc:last-child{border-bottom:1px solid var(--border)}
   .acc-s{display:flex;justify-content:space-between;align-items:center;height:48px;cursor:pointer;list-style:none;color:var(--muted-foreground)}
   .acc-s::-webkit-details-marker{display:none}
@@ -279,7 +286,7 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
     .veh-cols{position:static;display:block;height:0;margin:0;gap:0}
     .veh-left,.veh-panel[data-step="0"],.veh-gap{display:none}
     .veh-specs{display:block;padding-block:56px 0}
-    .veh-peek{display:block;position:absolute;left:0;right:0;bottom:22px;text-align:center;color:var(--muted-foreground);transition:opacity .4s;z-index:6}
+    .veh-peek{bottom:22px}
     [data-open="1"] .veh-peek{opacity:0}
     /* bottom sheet (V1 panel + V2 card) */
     .veh-panel:not([data-step="0"]),.veh-card{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;max-height:38svh;overflow:auto;z-index:20;
@@ -305,5 +312,21 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
     .veh-frame{display:none}
     .veh-card{clip-path:none}.veh-card::after{display:none}
     .veh-sheet-x{display:grid;place-items:center;position:absolute;top:14px;right:var(--margin);width:32px;height:32px;border:1px solid var(--border-strong);background:#000;color:#fff;z-index:2}
+  }
+
+  /* V2 desktop: stage info is a caption bar along the bottom of the scene, not a card next to the rocket */
+  @media(min-width:1024px){
+    [data-mode="v2"][data-open="1"] .veh-left{opacity:0;pointer-events:none;transition:opacity .5s var(--ease)}
+    [data-mode="v2"] .veh-left{transition:opacity .5s var(--ease)}
+    [data-mode="v2"] .veh-card{left:var(--margin);right:var(--margin);top:auto;bottom:108px;width:auto;height:auto;overflow:visible;transform:translateY(var(--rise,0))}
+    [data-mode="v2"] .veh-card .veh-card-in{position:static;width:auto!important;padding:24px 32px;gap:6px 36px;display:grid;grid-template-columns:clamp(150px,15vw,230px) minmax(0,1fr) auto;grid-template-areas:"photo nav facts" "photo title facts" "photo text facts";align-items:start;opacity:1}
+    [data-mode="v2"] .veh-card .veh-nav{grid-area:nav;justify-content:flex-start;gap:24px}
+    [data-mode="v2"] .veh-card .veh-card-t{grid-area:title;font-size:clamp(20px,1.7vw,26px);margin-top:4px}
+    [data-mode="v2"] .veh-card .veh-photo{grid-area:photo;height:100%;min-height:118px;aspect-ratio:auto;align-self:stretch}
+    [data-mode="v2"] .veh-card .veh-card-p{grid-area:text;max-width:60ch;margin:0}
+    [data-mode="v2"] .veh-card .veh-facts{grid-area:facts;display:flex;gap:0;align-self:center}
+    [data-mode="v2"] .veh-card .veh-facts .srow{display:grid;gap:8px;border:0;border-left:1px solid var(--border);padding:4px 28px;min-width:110px;justify-items:start}
+    [data-mode="v2"] .veh-card .veh-facts .srow:first-child{border-left:0}
+    [data-mode="v2"] .veh-card .sval{font-size:clamp(17px,1.4vw,22px)}
   }
 </style>
