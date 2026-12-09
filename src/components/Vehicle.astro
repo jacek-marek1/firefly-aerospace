@@ -392,4 +392,12 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
     .bp-fair{left:-34px}
     [data-view-mode="Cutaway"] .hot-tip{opacity:0;transition:opacity .3s}
   }
+
+  /* the dimension lines flash accent while they draw, then settle to a calm grey (same idea as the V1 card stroke) */
+  @keyframes bp-calm{0%,42%{border-color:var(--primary)}100%{border-color:rgb(255 255 255/.4)}}
+  @keyframes bp-calm-t{0%,42%{border-top-color:var(--primary)}100%{border-top-color:rgb(255 255 255/.4)}}
+  [data-view-mode="Cutaway"] .bp i{animation:bp-calm 3s var(--ease) .45s both}
+  [data-view-mode="Cutaway"] .bp i::before,[data-view-mode="Cutaway"] .bp i::after{animation:bp-calm-t 3s var(--ease) .45s both}
+  [data-view-mode="Cutaway"] .bp i.bp-fair,[data-view-mode="Cutaway"] .bp i.bp-fair::before,[data-view-mode="Cutaway"] .bp i.bp-fair::after{animation-delay:1s}
+  @media(prefers-reduced-motion:reduce){[data-view-mode="Cutaway"] .bp i{animation:none;border-color:rgb(255 255 255/.4)}[data-view-mode="Cutaway"] .bp i::before,[data-view-mode="Cutaway"] .bp i::after{animation:none;border-top-color:rgb(255 255 255/.4)}}
 </style>
