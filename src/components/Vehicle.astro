@@ -34,7 +34,8 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
             <i class="bp-len"><b class="bp-lbl"><em>A</em><span>31.7 m</span></b></i>
             <i class="bp-fair"><b class="bp-lbl"><em>B</em><span>5 m</span></b></i>
           </div>
-          <div class="bp-meta" aria-hidden="true">
+          <div class="bp-meta" role="group" aria-label="Dimensions">
+            <button type="button" class="bp-x" data-bp-close aria-label="Close dimensions"><Icon n="close" s={16}/></button>
             <div class="bp-meta-h label l-sm">Blueprint · dimensions</div>
             <div class="bp-meta-r"><em>A</em><span class="label l-sm">Overall length</span><b>31.7 m</b></div>
             <div class="bp-meta-r"><em>B</em><span class="label l-sm">Fairing height</span><b>5 m</b></div>
@@ -357,4 +358,20 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
     .bp-meta-r{grid-template-columns:18px 1fr;grid-template-areas:"e l" "e v";gap:0 8px;padding:7px 0}
     .bp-meta-r em{grid-area:e;align-self:start;min-width:16px;height:16px}.bp-meta-r span{grid-area:l;font-size:9px}.bp-meta-r b{grid-area:v;font-size:15px}
   }
+
+  /* cutaway: everything else dims; the dimensions card is a blurred glass card with its own close button */
+  .veh-left,.veh-right,.veh-head > div:first-child{transition:opacity .6s var(--ease)}
+  [data-view-mode="Cutaway"] .veh-left,[data-view-mode="Cutaway"] .veh-right,[data-view-mode="Cutaway"] .veh-head > div:first-child{opacity:.16}
+  [data-view-mode="Cutaway"] .hot{opacity:.4}
+  .bp-meta{background:linear-gradient(180deg,rgb(0 0 0/.66),rgb(48 48 48/.36));backdrop-filter:blur(24px) saturate(1.1);-webkit-backdrop-filter:blur(24px) saturate(1.1);border:1px solid rgb(255 255 255/.22);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);padding:14px 16px 6px;z-index:8}
+  [data-view-mode="Cutaway"] .bp-meta{pointer-events:auto}
+  .bp-meta::after{content:"";position:absolute;right:0;bottom:0;width:18px;height:18px;pointer-events:none;background:linear-gradient(to top left,transparent calc(50% - .5px),rgb(255 255 255/.22) calc(50% - .5px),rgb(255 255 255/.22) calc(50% + .5px),transparent calc(50% + .5px))}
+  .bp-x{position:absolute;top:6px;right:6px;width:30px;height:30px;display:grid;place-items:center;color:var(--foreground);cursor:pointer;transition:color .25s}.bp-x:hover{color:var(--primary)}
+  .bp-meta-h{padding-right:30px}
+  @media(min-width:1024px){
+    .bp-meta{left:calc(100% + 100px);top:34%;width:200px}
+    .bp-meta-r{grid-template-columns:22px 1fr;grid-template-areas:"e l" "e v";gap:2px 10px;padding:10px 0}
+    .bp-meta-r em{grid-area:e;align-self:start}.bp-meta-r span{grid-area:l}.bp-meta-r b{grid-area:v;font-size:20px}
+  }
+  @media(max-width:1023px){.bp-meta{padding:10px 12px 2px}.bp-x{top:2px;right:2px;width:26px;height:26px}.bp-meta-h{padding-right:22px}}
 </style>

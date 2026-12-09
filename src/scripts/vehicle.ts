@@ -44,7 +44,7 @@ function init(sec: HTMLElement) {
   };
   if (!imgs.length) for (let i = 0; i < N; i++) { const im = new Image(); im.src = `${src}${String(i).padStart(4, '0')}.png`; imgs.push(im); }
   imgs[0].addEventListener('load', () => draw(0)); draw(0);
-  stage.addEventListener('pointerdown', e => { if ((e.target as HTMLElement).closest('.hot')) return; drag = true; dismissHint(); sx0 = e.clientX; sy0 = e.clientY; moved = 0; lx = e.clientX; stage.setPointerCapture(e.pointerId); stage.style.cursor = 'grabbing'; });
+  stage.addEventListener('pointerdown', e => { if ((e.target as HTMLElement).closest('.hot,.bp-meta')) return; drag = true; dismissHint(); sx0 = e.clientX; sy0 = e.clientY; moved = 0; lx = e.clientX; stage.setPointerCapture(e.pointerId); stage.style.cursor = 'grabbing'; });
   stage.addEventListener('pointermove', e => { if (!drag) return; moved = Math.max(moved, Math.hypot(e.clientX - sx0, e.clientY - sy0)); target -= (e.clientX - lx) * .4; lx = e.clientX; });
   const up = (e: Event) => { const was = drag; drag = false; stage.style.cursor = 'grab'; resumeAt = performance.now() + 1500; if (was && e.type === 'pointerup' && moved < 6 && active > 0) goStep(0); }; // a plain tap on the empty stage closes the open stage card
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
@@ -154,7 +154,9 @@ function init(sec: HTMLElement) {
 
   // ---------- main loop ----------
   addEventListener('wheel', () => { jumpTo = -1; }, { passive: true }); addEventListener('touchstart', () => { jumpTo = -1; }, { passive: true });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && active > 0 && visible && !document.querySelector('.mega:not(.hidden)')) goStep(0); }); // Esc closes the open stage card
+  addEventListener('keydown', e => { if (e.key === 'Escape' && viewMode === 'Cutaway' && visible) { sec.querySelector<HTMLElement>('[data-view="Overview"]')?.click(); return; } if (e.key === 'Escape' && active > 0 && visible && !document.querySelector('.mega:not(.hidden)')) goStep(0); }); // Esc closes the open stage card
+  // X on the dimensions card leaves Cutaway and returns to Overview
+  sec.querySelectorAll<HTMLElement>('[data-bp-close]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); sec.querySelector<HTMLElement>('[data-view="Overview"]')?.click(); }));
   const altEl = sec.querySelector<HTMLElement>('.veh-altv')!;
   let lastY = scrollY;
   const loop = (t: number) => {
