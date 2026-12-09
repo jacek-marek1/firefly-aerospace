@@ -365,7 +365,7 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
   [data-view-mode="Cutaway"] .veh-left,[data-view-mode="Cutaway"] .veh-head > div:first-child{opacity:.16}
   [data-view-mode="Cutaway"] .veh-right{opacity:0;pointer-events:none}
   .veh-right{transition:opacity .5s var(--ease)}
-  [data-view-mode="Cutaway"] .hot{opacity:.4}
+  [data-view-mode="Cutaway"] .hot{opacity:0!important;pointer-events:none;transition:opacity .35s var(--ease)} /* the four "+" step aside while the blueprint is shown (less to read) */
   .bp-meta{background:linear-gradient(180deg,rgb(0 0 0/.66),rgb(48 48 48/.36));backdrop-filter:blur(24px) saturate(1.1);-webkit-backdrop-filter:blur(24px) saturate(1.1);border:1px solid rgb(255 255 255/.22);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);padding:14px 16px 6px;z-index:8}
   [data-view-mode="Cutaway"] .bp-meta{pointer-events:auto}
   .bp-meta::after{content:"";position:absolute;right:0;bottom:0;width:18px;height:18px;pointer-events:none;background:linear-gradient(to top left,transparent calc(50% - .5px),rgb(255 255 255/.22) calc(50% - .5px),rgb(255 255 255/.22) calc(50% + .5px),transparent calc(50% + .5px))}
