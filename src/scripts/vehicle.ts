@@ -22,9 +22,9 @@ function init(sec: HTMLElement) {
   let hlK = 0, hlA = .5, hlB = .5;
   const applyHL = (c: HTMLCanvasElement, x: CanvasRenderingContext2D) => {
     if (hlK < .005) return;
-    const H = c.height, st = (v: number) => clamp(v / H), a = hlA * H, b = hlB * H, sft = H * .05, dim = `rgba(0,0,0,${(.6 * hlK).toFixed(3)})`, lit = `rgba(208,223,0,${(.09 * hlK).toFixed(3)})`;
+    const H = c.height, st = (v: number) => clamp(v / H), a = hlA * H, b = hlB * H, sft = H * .05, dim = `rgba(0,0,0,${(.6 * hlK).toFixed(3)})`, lit = 'rgba(0,0,0,0)';
     x.save(); x.globalCompositeOperation = 'source-atop';
-    const g = x.createLinearGradient(0, 0, 0, H); // one fill: dim above / below the stage, a faint accent glow inside it
+    const g = x.createLinearGradient(0, 0, 0, H); // one fill: dim above / below the stage, the stage itself stays untouched
     g.addColorStop(0, dim); g.addColorStop(st(a - sft), dim); g.addColorStop(st(a + sft), lit); g.addColorStop(st(b - sft), lit); g.addColorStop(st(b + sft), dim); g.addColorStop(1, dim);
     x.fillStyle = g; x.fillRect(0, 0, c.width, H);
     x.restore();
