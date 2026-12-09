@@ -52,11 +52,12 @@ document.querySelectorAll<HTMLFormElement>('[data-newsletter]').forEach(f=>f.add
     const k=el.getAttribute('data-reveal');const t=(k==='img'||k==='line')?el.parentElement!:el;
     if(!map.has(t)){map.set(t,[]);io.observe(t)}map.get(t)!.push(el)});
 
-  // parallax on full-bleed photos (hero + CTA)
-  const par=[...document.querySelectorAll<HTMLImageElement>('main > section:first-of-type > img, #cta > img')];
-  par.forEach(i=>{if(i.closest('#cta'))i.style.scale='1.15';i.setAttribute('data-parallax','')});
-  lenis.on('scroll',()=>{par.forEach(img=>{const s=img.parentElement!.getBoundingClientRect();
-    if(s.bottom<0||s.top>innerHeight)return;const p=(s.top+s.height/2-innerHeight/2)/innerHeight;img.style.translate=`0 ${p*-60}px`})});
+  // parallax (as on Version B): photo sits at scale 1.14 and drifts +-6% of its height with scroll
+  const par=[...document.querySelectorAll<HTMLImageElement>('main > section:first-of-type > img, #cta > img, main > section:not(#vehicle) .brackets > img, .mcard-img')];
+  par.forEach(i=>{if(i.closest('#cta'))i.style.scale='1.15';else if(!i.closest('main > section:first-of-type')&&!i.classList.contains('mcard-img'))i.style.scale='1.14';i.setAttribute('data-parallax','')});
+  const tick=()=>{par.forEach(img=>{const s=img.parentElement!.getBoundingClientRect();
+    if(s.bottom<0||s.top>innerHeight)return;const p=Math.max(-1,Math.min(1,(s.top+s.height/2-innerHeight/2)/innerHeight));img.style.translate=`0 ${p*-6}%`})};
+  lenis.on('scroll',tick);tick();
 })();
 
 

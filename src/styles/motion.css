@@ -102,8 +102,8 @@ html.embed .ver-toggle,html.embed .mob-frame{display:none}
 .ver-toggle button{background:#3a3a3a;color:#999;border-color:#555;opacity:1}
 .ver-toggle button:hover{background:#4a4a4a;color:#ddd}
 .ver-toggle button[aria-pressed="true"]{background:#fff;color:#111;border-color:#fff}
-.mcard-img{transition:scale 1.2s var(--ease),filter .6s}
-.mcard:hover .mcard-img{scale:1.05}
+.mcard-img{scale:1.14;transition:scale 1.2s var(--ease),filter .6s}
+.mcard:hover .mcard-img{scale:1.19}
 .mcard{transition:border-color .4s}.mcard:hover{border-color:var(--primary)}
 
 .car-track{scrollbar-width:none;scroll-behavior:smooth}.car-track::-webkit-scrollbar{display:none}

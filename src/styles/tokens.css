@@ -11,9 +11,10 @@
   --font-body:"Inter Variable","Inter",system-ui,sans-serif;
   --font-mono:"Mona Sans Mono","IBM Plex Mono",ui-monospace,monospace;
   --display-stretch:125%;
-  --margin:20px;--content:1760px;
+  --page-max:2560px;--content:1760px;
+  --margin:max(clamp(20px,4.1667vw,80px),calc((100vw - var(--page-max))/2 + 80px));
+  --section-h:max(760px,100svh);--ease-out:cubic-bezier(.22,1,.36,1);
 }
-@media(min-width:1024px){:root{--margin:80px}}
 .fonts-wireframe{
   --font-display:"Archivo Variable",system-ui,sans-serif;--font-sans:"Archivo Variable",system-ui,sans-serif;
   --font-body:"Archivo Variable",system-ui,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,monospace;--display-stretch:100%;
