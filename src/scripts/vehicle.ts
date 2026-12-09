@@ -22,7 +22,7 @@ function init(sec: HTMLElement) {
   let hlK = 0, hlA = .5, hlB = .5;
   const applyHL = (c: HTMLCanvasElement, x: CanvasRenderingContext2D) => {
     if (hlK < .005) return;
-    const H = c.height, st = (v: number) => clamp(v / H), a = hlA * H, b = hlB * H, sft = H * .018, dim = `rgba(0,0,0,${(.66 * hlK).toFixed(3)})`;
+    const H = c.height, st = (v: number) => clamp(v / H), a = hlA * H, b = hlB * H, sft = H * .05, dim = `rgba(0,0,0,${(.6 * hlK).toFixed(3)})`;
     x.save(); x.globalCompositeOperation = 'source-atop';
     const g = x.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, dim); g.addColorStop(st(a - sft), dim); g.addColorStop(st(a + sft), 'rgba(0,0,0,0)'); g.addColorStop(st(b - sft), 'rgba(0,0,0,0)'); g.addColorStop(st(b + sft), dim); g.addColorStop(1, dim);
@@ -160,7 +160,11 @@ function init(sec: HTMLElement) {
     // rotation: auto-spin + scroll adds a bit, drag takes over
     const dy = scrollY - lastY; lastY = scrollY;
     if (!drag) { if (!reduce && performance.now() > resumeAt) target += .2; target += dy * .05; }
-    { const want = mode === 'v1' && viewMode !== 'Cutaway' && active > 0 ? 1 : 0, band = BANDS[active]; if (band) { hlA += (band[0] - hlA) * .12; hlB += (band[1] - hlB) * .12; } hlK += (want - hlK) * (reduce ? 1 : .1); if (!want && hlK < .005) hlK = 0; }
+    { // scroll-driven: strength and band follow the camera continuously (no stage-to-stage jumps), then a little inertia on top
+      const ct = clamp(camT, 1, 4), i0 = Math.min(3, Math.floor(ct)), fr = smooth(ct - i0), b0 = BANDS[i0], b1 = BANDS[i0 + 1];
+      const tA = b0[0] + (b1[0] - b0[0]) * fr, tB = b0[1] + (b1[1] - b0[1]) * fr;
+      const tK = mode === 'v1' && viewMode !== 'Cutaway' ? smooth(clamp(camT)) * smooth(clamp((4.6 - camT) / .6)) : 0;
+      const q = reduce ? 1 : .07; hlA += (tA - hlA) * q; hlB += (tB - hlB) * q; hlK += (tK - hlK) * q; if (tK === 0 && hlK < .004) hlK = 0; }
     cur += (target - cur) * .08; draw(wrapI(cur));
     // camera
     tgtT = viewMode === 'Cutaway' ? 0 : mapScroll(); // Cutaway always shows the whole vehicle, zoomed out
