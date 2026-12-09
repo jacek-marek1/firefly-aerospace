@@ -1,0 +1,71 @@
+---
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+const cols = [
+  ['Launch',[['Alpha'],['Eclipse'],['Responsive Space']]],
+  ['Spacecraft',[['Blue Ghost'],['Elytra']]],
+  ['AI Solutions',[['Solux'],['Ocula'],['SciTec Defense']]],
+  ['Company',[['About Firefly'],['News'],['Imagery Gallery',1],['Ethics'],['Suppliers'],['Rocket Ranch'],['Gloworks Lab'],['Shop',1]]],
+  ['More',[['Missions'],['Careers'],['Investors',1]]],
+];
+const social = [
+  ['Facebook','<path d="M9 8H7v3h2v8h3v-8h2.3l.4-3H12V6.9c0-.8.2-1.4 1.4-1.4H15V3.1C14.7 3 13.8 3 12.8 3 10.6 3 9 4.3 9 6.7z"/>'],
+  ['X','<path d="M17.5 3h3l-6.6 7.5L21.7 21h-6l-4.8-6.3L5.4 21h-3l7-8L2.3 3h6.2l4.3 5.8zM16.4 19.2h1.7L7.7 4.7H5.9z"/>'],
+  ['Instagram','<path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 4h16v16H4zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/><rect x="16.2" y="6.6" width="1.4" height="1.4"/>'],
+  ['YouTube','<path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 6h18v12H3z"/><path d="M10 9.2v5.6l5-2.8z"/>'],
+  ['LinkedIn','<path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 3h18v18H3z"/><path d="M7 10h2v7H7zM11 10h2v1c.6-.9 1.4-1.2 2.3-1.2 1.6 0 2.2 1 2.2 2.8V17h-2v-3.8c0-.8-.3-1.4-1.1-1.4-.9 0-1.4.6-1.4 1.5V17h-2z"/>'],
+];
+const word = 'FIREFLY'.split('');
+---
+<footer class="relative overflow-hidden border-t border-border">
+  <div class="wrap pt-20 lg:pt-[120px]">
+    <div class="grid lg:grid-cols-2 gap-14 lg:gap-10">
+      <div class="flex flex-col justify-between gap-16">
+        <h2 class="display d-lg uppercase">Launch.<br>Land.<br>Orbit.</h2>
+        <form data-newsletter class="max-w-[541px]">
+          <span class="label l-sm text-white/55">Newsletter</span>
+          <h3 class="font-sans font-medium text-[22px] leading-[1.2] tracking-[-.01em] mt-4 mb-5">Get Firefly news in your inbox</h3>
+          <div class="flex gap-3">
+            <label class="sr-only" for="nl">Email</label>
+            <input id="nl" type="email" required placeholder="Email" class="focus-brackets flex-1 min-w-0 h-[51px] bg-transparent border border-[var(--border-strong)] px-5 text-sm placeholder:text-white/55">
+            <Button variant="secondary" size="lg" class="!px-6">Subscribe</Button>
+          </div>
+          <p hidden class="nl-done label l-sm text-primary mt-3">Thanks, you're subscribed. (Prototype: nothing was sent.)</p>
+        </form>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-x-5 gap-y-10 content-start xl:pt-2">
+        {cols.map(([h,l])=>(<div><h5 class="label l-sm text-white/55 mb-6">{h}</h5><ul class="grid gap-3.5">{l.map(([x,ext])=><li><a href="#" class="text-[15px] text-white hover:text-primary transition-colors inline-flex items-center gap-2">{x}{ext&&<Icon n="arrow_outward"/>}</a></li>)}</ul></div>))}
+      </div>
+    </div>
+
+    <div class="border-t border-border mt-16 lg:mt-20 pt-12 grid lg:grid-cols-3 gap-6 items-center label l-sm">
+      <span class="text-[var(--muted-foreground)] inline-flex items-center gap-3">Headquarters, Leander, Texas
+        <i aria-hidden="true" class="inline-block w-4 h-[11px] flag"></i></span>
+      <span class="flex flex-wrap gap-x-7 gap-y-3 lg:justify-center">
+        {social.map(([n,p])=>(<a href="#" class="inline-flex items-center gap-2 text-white hover:text-primary transition-colors"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" set:html={p}/>{n}</a>))}
+      </span>
+      <span class="flex gap-8 lg:justify-end text-[var(--muted-foreground)]">
+        <a href="#" class="inline-flex items-center gap-1 hover:text-white">Terms and conditions<Icon n="south_east"/></a>
+        <a href="#" class="inline-flex items-center gap-1 hover:text-white">Privacy policy<Icon n="south_east"/></a>
+      </span>
+    </div>
+
+    <div class="wordmark-wrap mt-16 lg:mt-24" aria-hidden="true"><div class="wordmark"></div><div class="wm-fade"></div></div>
+  </div>
+</footer>
+<style>
+  .flag{background:
+    linear-gradient(#3C3B6E,#3C3B6E) 0 0/7px 6px no-repeat,
+    repeating-linear-gradient(#B22234 0 1.6px,#fff 1.6px 3.2px)}
+  /* letters cut out of the official logo SVG (x 41.1–171.3, y 7–17 of 171.4×30) = 13:1 like the Figma wordmark */
+  .wordmark{width:100%;aspect-ratio:130.2/10;
+    background:
+      linear-gradient(to bottom left,#98A300 0 34%,transparent 34.5%) right top/9.2% 100% no-repeat,
+      var(--border-subtle);
+    -webkit-mask:url('/svg/logo-firefly.svg') 100% 35%/131.6% 300% no-repeat;
+            mask:url('/svg/logo-firefly.svg') 100% 35%/131.6% 300% no-repeat;
+    opacity:.85;
+    -webkit-mask-composite:source-over}
+  .wordmark-wrap{position:relative;margin-bottom:-1px}
+  .wm-fade{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 15%,#000 100%);pointer-events:none}
+</style>

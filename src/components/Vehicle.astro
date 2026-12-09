@@ -1,0 +1,309 @@
+---
+import Eyebrow from './Eyebrow.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+const left = [['Performance',[['Payload LEO','1,030 kg','LEO, 300 km'],['Payload SSO','630 kg','SSO, 500 km']]],['Dimensions',[['Overall length','31.7 m','104 ft'],['Fairing height','5 m','16.4 ft'],['Fairing diameter','2.2 m','7.2 ft']]],['Propulsion',[['Propellant','LOX / RP-1'],['Propellant feed','Turbopump'],['Combustion','Tap-off cycle']]]];
+const right = [['Stage 1',[['Engine','4x Reaver'],['Thrust (vac)','801 kN','180,072 lbf'],['Isp (vac)','295.6 sec']]],['Stage 2',[['Engine','1x Lightning'],['Thrust (vac)','70.1 kN','15,759 lbf'],['Isp (vac)','322 sec']]]];
+// climb order: engines -> top. step 0 = overview
+const steps = [
+  { tab:'Overview' },
+  { tab:'Stage 1', title:'Stage 1 · 4x Reaver', img:'/photos/misc-1cd0c70d.jpg', text:'Improving reliability with simple, high-performance tap-off cycle engines.', facts:[['Engine','4x Reaver'],['Thrust (vac)','801 kN'],['Isp (vac)','295.6 sec'],['Combustion','Tap-off cycle']] },
+  { tab:'Airframe', title:'Carbon composite structures', img:'/photos/misc-809651bf.png', text:'Lifting heavier payloads at a lower cost with high-strength, lightweight carbon fiber composites.', facts:[['Overall length','31.7 m'],['Propellant','LOX / RP-1'],['Propellant feed','Turbopump']] },
+  { tab:'Stage 2', title:'Stage 2 · 1x Lightning', img:'/photos/mission-card-1-480x600.jpg', text:'', facts:[['Engine','1x Lightning'],['Thrust (vac)','70.1 kN'],['Isp (vac)','322 sec']] },
+  { tab:'Fairing', title:'Payload fairing · 2.2 m', img:'/photos/mega-menu-launch-840x520.jpg', text:'', facts:[['Fairing height','5 m'],['Fairing diameter','2.2 m'],['Payload LEO','1,030 kg']] },
+];
+// hotspot -> step (top % of rocket image)
+const hot = [[4,'Fairing',9],[3,'Stage 2',32],[2,'Airframe',55],[1,'Stage 1',78]];
+const { variant = 'v1' } = Astro.props;
+const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
+---
+<section id={secId} data-vehicle data-mode={variant} class="veh relative border-y border-border">
+  <div class="veh-track">
+    <div class="veh-sticky">
+      <canvas class="veh-stars" aria-hidden="true"></canvas>
+      <div class="veh-glow" aria-hidden="true"></div>
+      <div class="veh-horizon" aria-hidden="true"></div>
+      {variant==="v1"&&<svg class="veh-link" aria-hidden="true"><path pathLength="1" d="M0 0"/><rect width="6" height="6"/><path class="vb vb-a" pathLength="1" d="M0 0"/><path class="vb vb-b" pathLength="1" d="M0 0"/></svg>}
+
+      <div class="veh-frame brackets" aria-hidden="true"></div>
+
+      <div class="veh-stage" role="img" aria-label="Alpha rocket. Drag to rotate; scroll to travel up the vehicle.">
+        <div class="veh-cam">
+          <canvas data-frames="180" data-src="/alpha360/f" class="veh-tt w-full h-full block"></canvas>
+          <div class="bp" aria-hidden="true">
+            <i class="bp-len"><b class="bp-lbl">31.7 m</b></i>
+            <i class="bp-fair"><b class="bp-lbl">5 m</b></i>
+          </div>
+          {hot.map(([st,l,t])=>(<button data-goto={st} class="hot" style={`top:${t}%`} aria-label={`${l} — details`}><b class="hot-plus">+</b><span class="hot-tip">{l}</span></button>))}
+        </div>
+      </div>
+
+      <div class="veh-peek label l-sm" aria-hidden="true">Scroll to climb · tap + for details</div>
+
+      <div class="veh-ui">
+        <div class="veh-head wrap">
+          <div class="grid gap-4"><Eyebrow>Vehicle</Eyebrow><h2 class="display d-sm">Alpha, stage by stage</h2></div>
+          <div class="flex border border-border-strong" role="group" aria-label="Model view">
+            <button data-view="Overview" aria-pressed="true" class="seg label l-md px-5 py-3">Overview</button>
+            <button data-view="Exterior" aria-pressed="false" class="seg label l-md px-5 py-3">Exterior</button>
+            <button data-view="Cutaway" aria-pressed="false" class="seg label l-md px-5 py-3">Cutaway</button>
+          </div>
+        </div>
+
+        <div class="veh-cols wrap">
+          <div class="veh-left">
+            {left.map(([h,rows])=>(<div><div class="label l-sm text-white/55 pb-2 border-b border-border">{h}</div>{rows.map(([k,v,s])=>(<div class="srow border-b border-border-faint"><span class="label l-md text-white/55">{k}</span><span class="text-right"><b class="display sval">{v}</b>{s&&<small class="block label l-xs text-white/55 mt-1">{s}</small>}</span></div>))}</div>))}
+          </div>
+          <div class="veh-gap"></div>
+          <div class="veh-right">
+            <div class="veh-panel on" data-step="0">
+              {right.map(([h,rows])=>(<div><div class="label l-sm text-white/55 pb-2 border-b border-border">{h}</div>{rows.map(([k,v,s])=>(<div class="srow border-b border-border-faint"><span class="label l-md text-white/55">{k}</span><span class="text-right"><b class="display sval">{v}</b>{s&&<small class="block label l-xs text-white/55 mt-1">{s}</small>}</span></div>))}</div>))}
+            </div>
+            {variant==='v1'&&steps.slice(1).map((d,i)=>(
+              <div class="veh-panel" data-step={i+1}>
+                <button data-goto="0" class="veh-sheet-x" aria-label="Close"><Icon n="close"/></button>
+                <div class="relative aspect-[16/9] mb-5"><img src={d.img} alt="" decoding="async" class="absolute inset-0 w-full h-full object-cover"></div>
+                <div class="veh-nav mb-2"><span class="label l-sm text-white/55">0{i+1} / 04</span><span class="veh-nav-b"><button data-step-nav="-1" aria-label="Previous stage" title="Previous stage"><Icon n="arrow_downward" s={14}/>Previous</button><button data-step-nav="1" aria-label="Next stage" title="Next stage">Next<Icon n="arrow_upward" s={14}/></button></span></div>
+                <h3 class="t-sm mb-3">{d.title}</h3>
+                {d.text&&<p class="body-xs text-white/85 mb-4">{d.text}</p>}
+                <div>{d.facts.map(([k,v])=>(<div class="flex justify-between gap-4 py-2.5 border-t border-border-faint"><span class="label l-sm text-white/55">{k}</span><b class="label l-md">{v}</b></div>))}</div>
+              </div>))}
+          </div>
+        </div>
+
+        <div class="veh-bar wrap">
+          <div class="veh-alt label l-md" aria-live="off"><span class="text-white/55">Alt</span> <b class="veh-altv tabular-nums">000</b> <span class="text-white/55">km</span></div>
+        </div>
+      </div>
+      {variant==='v2'&&steps.slice(1).map((d,i)=>(
+        <div class="veh-card" data-step={i+1} aria-live="polite">
+          <button data-goto="0" class="veh-sheet-x" aria-label="Close"><Icon n="close"/></button>
+          <div class="veh-card-in">
+            <div class="veh-nav"><span class="eyebrow label l-sm text-white/55">0{i+1} / 04</span><span class="veh-nav-b"><button data-step-nav="-1" aria-label="Previous stage" title="Previous stage"><Icon n="arrow_downward" s={14}/>Previous</button><button data-step-nav="1" aria-label="Next stage" title="Next stage">Next<Icon n="arrow_upward" s={14}/></button></span></div>
+            <h3 class="h-lg veh-card-t">{d.title}</h3>
+            <div class="relative veh-photo"><img src={d.img} alt="" decoding="async" class="absolute inset-0 w-full h-full object-cover"></div>
+            {d.text&&<p class="body-md text-white/85 veh-card-p">{d.text}</p>}
+            <div class="veh-facts">{d.facts.map(([k,v])=>(<div class="srow border-t border-border-faint"><span class="label l-md text-white/55">{k}</span><b class="display sval">{v}</b></div>))}</div>
+          </div>
+        </div>))}
+    </div>
+  </div>
+  <div class="veh-specs wrap">
+    {[...left,...right].map(([h,rows],gi)=>(
+      <details class="acc" open={gi===0}>
+        <summary class="acc-s label l-sm"><span>{h}</span><span class="acc-i"><Icon n="add" s={18}/><Icon n="remove" s={18}/></span></summary>
+        <div class="pb-3">{rows.map(([k,v,sub])=>(<div class="srow border-b border-border-faint"><span class="label l-md text-white/55">{k}</span><span class="text-right"><b class="display sval">{v}</b>{sub&&<small class="block label l-xs text-white/55 mt-1">{sub}</small>}</span></div>))}</div>
+      </details>))}
+  </div>
+  <div class="wrap pt-12 pb-16 lg:pt-20 lg:pb-24 flex justify-center">
+    <Button variant="outline" size="lg" icon="arrow_outward" href="https://fireflyspace.com/wp-content/uploads/2026/09/Alpha-PUG-5.3-1.pdf">Alpha Payload Users' Guide (PDF)</Button>
+  </div>
+</section>
+<style>
+  .veh{background:#000;overflow-x:clip}
+  :global([data-product="v1"]) #vehicle-v2,:global([data-product="v2"]) #vehicle{display:none}
+  .veh-sticky{position:relative;display:flex;flex-direction:column;padding-block:56px 40px;overflow:hidden}
+  .veh-stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+    -webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+  .veh-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 28% 52% at 50% 52%,rgb(208 223 0/.07),transparent 70%)}
+  .veh-horizon{position:absolute;inset:auto 0 0 0;height:46%;pointer-events:none;background:radial-gradient(ellipse 90% 100% at 50% 120%,rgb(170 200 255/.20),rgb(120 150 220/.06) 48%,transparent 74%)}
+  .veh-ui{display:contents}
+  .veh-head{order:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;position:relative;z-index:10;margin-bottom:32px}
+  .veh-stage{order:2;position:relative;z-index:5;height:min(70svh,640px);aspect-ratio:200/1500;margin-inline:auto;cursor:grab;touch-action:pan-y;user-select:none}
+  .veh-cam{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
+  .veh-cols{order:3;position:relative;z-index:10;display:grid;gap:40px;margin-top:40px}
+  .veh-gap{display:none}
+  .veh-left{display:grid;gap:28px;align-content:start}
+  .veh-right{display:grid}
+  .veh-panel{grid-area:1/1;opacity:0;visibility:hidden;align-self:start}
+  .veh-panel[data-step="0"]{transition:opacity .25s var(--ease),visibility 0s .25s}
+  .veh-panel[data-step="0"].on{opacity:1;visibility:visible;transition:opacity .25s var(--ease),visibility 0s}
+  .veh-panel[data-step="0"]{display:grid;gap:28px}
+  .srow{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-block:12px}
+  .sval{font-size:clamp(22px,1.7vw,28px);font-weight:800;line-height:1}
+  .veh-bar{order:4;position:relative;z-index:10;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;margin-top:40px}
+  .veh-bar-r{display:grid;gap:6px;justify-items:end;max-width:100%}
+  .veh-tabs{display:flex;gap:28px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+  .vtab{position:relative;padding:14px 0;color:var(--muted-foreground);white-space:nowrap;transition:color .25s}
+  .vtab:hover,.vtab[aria-selected="true"]{color:var(--foreground)}
+  .vtab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--primary)}
+  .seg{color:var(--foreground);transition:background .25s,color .25s}.seg[aria-pressed="true"]{background:var(--foreground);color:#000}
+  .hot{position:absolute;left:calc(100% + 10px);width:28px;height:28px;display:grid;place-items:center;background:#000;border:1px solid var(--border-strong);color:var(--primary);
+    translate:-50% -50%;scale:calc(1 / var(--s,1));transition:background .25s,color .25s;z-index:2}
+  .hot:hover{background:var(--primary);color:#000}
+  /* detail card: grows out of its "+" as one element */
+  .veh-card{position:absolute;z-index:5;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;opacity:0;background:var(--card);border:1px solid var(--border);pointer-events:auto;--ci:1}
+  .veh-card-in{position:absolute;left:0;top:0;padding:28px 32px 20px;display:grid;gap:16px;opacity:var(--ci)}
+  .veh-card-t{font-size:clamp(22px,1.6vw,28px)}
+  .veh-photo{aspect-ratio:16/9}
+  .veh-facts .srow{padding-block:12px}
+  [data-mode="v2"] .veh-right{max-width:520px}
+  .veh-link{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;overflow:visible}
+  .veh-link path{fill:none;stroke:var(--primary);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+  .veh-link rect{fill:var(--primary);opacity:0}
+  .veh-frame{position:absolute;z-index:8;pointer-events:none;opacity:0;left:0;top:0;width:0;height:0}
+  .veh-frame::after{inset:12px;--c:var(--fc,var(--foreground-secondary));background-size:var(--arm,14px) 1px,1px var(--arm,14px),var(--arm,14px) 1px,1px var(--arm,14px),var(--arm,14px) 1px,1px var(--arm,14px),var(--arm,14px) 1px,1px var(--arm,14px)}
+  .veh-card{clip-path:polygon(0 0,100% 0,100% calc(100% - var(--ch,24px)),calc(100% - var(--ch,24px)) 100%,0 100%)}
+  .veh-card::after{content:"";position:absolute;right:0;bottom:0;width:var(--ch,24px);height:var(--ch,24px);pointer-events:none;background:linear-gradient(to top left,transparent calc(50% - .5px),rgb(255 255 255/.22) calc(50% - .5px),rgb(255 255 255/.22) calc(50% + .5px),transparent calc(50% + .5px))}
+  .veh-link path.vb{stroke:rgb(255 255 255/.22);stroke-dashoffset:0;stroke-dasharray:0 2;opacity:1}
+  @media(min-width:1024px){[data-mode="v1"] .veh-panel:not([data-step="0"]){border-color:transparent}}
+  [data-mode="v2"][data-open="1"] .hot:not(.is-active){opacity:.25;transition:opacity .4s}
+
+  /* frosted-glass cards (V1 panel + V2 card) */
+  @media(min-width:1024px){
+    .veh-panel:not([data-step="0"]){margin-top:32px;padding:24px 28px 20px;background:linear-gradient(180deg,rgb(0 0 0/.55),rgb(48 48 48/.32));backdrop-filter:blur(24px) saturate(1.1);-webkit-backdrop-filter:blur(24px) saturate(1.1);border:1px solid var(--border-strong)}
+    .veh-card{background:linear-gradient(180deg,rgb(0 0 0/.55),rgb(48 48 48/.32));backdrop-filter:blur(24px) saturate(1.1);-webkit-backdrop-filter:blur(24px) saturate(1.1);border-color:rgb(255 255 255/.22)}
+  }
+  @media(min-width:1024px){
+    /* V2 card typography: compact so the whole card sits comfortably in the viewport */
+    .veh-card .veh-card-in{padding:22px 28px 16px;gap:12px}
+    .veh-card .veh-card-t{font-size:clamp(18px,1.3vw,21px);line-height:1.15}
+    .veh-card .veh-card-p{font-size:13.5px;line-height:1.45}
+    .veh-card .sval{font-size:clamp(15px,1.15vw,18px);line-height:1.1}
+    .veh-card .srow{padding-block:7px}
+    .veh-card .srow .label{font-size:11px}
+    .veh-card .veh-photo{aspect-ratio:auto;height:clamp(110px,19svh,210px)}
+    .veh-card .veh-nav-b button{height:28px;font-size:10px;padding:0 8px}
+  }
+  .veh-head .border{background:#000}
+  .veh-nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .veh-nav-b{display:inline-flex;gap:6px}
+  .veh-nav-b button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--border-strong);background:rgb(0 0 0/.4);color:#fff;cursor:pointer;transition:background .25s,color .25s,opacity .25s}
+  .veh-nav-b button:hover:not(:disabled){background:var(--primary);color:#000;border-color:var(--primary)}
+  .veh-nav-b button:disabled{opacity:.3;cursor:default}
+  .hot,.hot *,.veh-ui button,.veh-sheet-x{cursor:pointer}
+  .hot{transition:opacity .4s,background .25s,color .25s}
+  [data-mode="v2"] .hot.is-active{background:#000;color:#fff;border-color:var(--border-strong)}
+  [data-mode="v2"] .hot.is-active .hot-tip{color:var(--foreground);left:0;padding:6px 0 4px;background:none;box-shadow:none;border-bottom:2px solid var(--primary)}
+  [data-mode="v2"] .hot:hover{background:#000;color:#fff}
+  .hot-plus{display:block;line-height:1;font-weight:400;transition:transform .5s var(--ease);font-family:var(--font-mono);font-size:16px}
+  .hot.is-active{background:var(--primary);color:#000}
+  .hot.is-active .hot-plus{transform:rotate(45deg)}
+  .hot-tip{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:4px 8px;background:rgb(0 0 0/.55);font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgb(255 255 255/.85);pointer-events:none;transition:color .3s,left .45s var(--ease),top .45s var(--ease),transform .45s var(--ease)}
+  .hot:hover .hot-tip{color:var(--primary)}
+  [data-mode="v1"] .hot.is-active .hot-tip{padding-left:0;background:none;left:-1px}
+  .hot.is-active .hot-tip{left:0;top:calc(100% + 8px);transform:none;color:var(--primary)}
+  .veh-back{color:var(--muted-foreground);padding:14px 0;opacity:0;visibility:hidden;transition:opacity .35s var(--ease),color .25s,visibility 0s .35s;margin-left:auto}
+  .veh-back.on{opacity:1;visibility:visible;transition:opacity .35s var(--ease),color .25s}
+  .veh-back:hover{color:var(--foreground)}
+  /* blueprint (Cutaway) overlay */
+  .veh-poi{position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none;opacity:0;transition:opacity .6s var(--ease) .3s;z-index:3}
+  [data-open="1"] .veh-poi{opacity:.9}
+  [data-view-mode="Cutaway"] .veh-stage::after{content:"";position:absolute;left:-40%;right:-40%;top:0;height:1px;background:var(--primary);pointer-events:none;z-index:4;animation:vscan 1.6s var(--ease) 1}
+  @keyframes vscan{from{top:0;opacity:1}to{top:100%;opacity:0}}
+  .bp{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s var(--ease)}
+  [data-view-mode="Cutaway"] .bp{opacity:1}
+  [data-view-mode="Cutaway"] .veh-tt{filter:grayscale(1) brightness(.5) contrast(1.3);transition:filter .6s}
+  .veh-tt{transition:filter .6s;transform-origin:50% 50%;will-change:transform}
+  .bp i{position:absolute;display:block;border-color:var(--primary);border-style:dashed;border-width:0}
+  .bp-len{left:-34px;top:2%;bottom:2%;border-left-width:1px}
+  .bp-len::before,.bp-len::after,.bp-fair::before,.bp-fair::after{content:"";position:absolute;left:-5px;width:11px;border-top:1px solid var(--primary)}
+  .bp-len::before{top:0}.bp-len::after{bottom:0}
+  .bp-fair{right:-66px;top:2%;height:15.8%;border-right-width:1px}
+  .bp-fair::before,.bp-fair::after{left:auto;right:-5px}.bp-fair::before{top:0}.bp-fair::after{bottom:0}
+  .bp-lbl{position:absolute;white-space:nowrap;font-family:var(--font-mono);font-weight:500;font-size:11px;letter-spacing:.08em;color:var(--primary);scale:calc(1 / var(--s,1))}
+  .bp-len .bp-lbl{left:-14px;top:50%;translate:-100% -50%}
+  .bp-fair .bp-lbl{right:-14px;top:50%;translate:100% -50%}
+
+  @media(min-width:1024px){
+    .veh-track{height:660vh}
+    .veh-sticky{position:sticky;top:0;height:100vh;padding:0}
+    .veh-ui{display:flex;flex-direction:column;position:relative;z-index:10;height:100%;padding-top:104px;padding-bottom:64px;pointer-events:none}
+    .veh-head{order:0;margin-bottom:0}
+    .veh-head>*,.veh-left,.veh-right,.veh-bar>*{pointer-events:auto}
+    .veh-stage{position:absolute;order:0;left:50%;top:100px;height:calc(100% - 236px);translate:-50% 0;margin:0;z-index:6}
+    .veh-cols{order:0;flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 300px minmax(0,1fr);gap:48px;margin-top:32px;align-items:start}
+    .veh-gap{display:block}
+    .veh-left{gap:16px}
+    .veh-bar{order:0;margin-top:0;align-items:flex-end;flex-wrap:nowrap}
+    .veh-right{max-width:420px;justify-self:end;width:100%}
+    .srow{padding-block:9px}
+  }
+  @media(min-width:1024px) and (max-width:1560px){
+    .veh-cols{grid-template-columns:minmax(0,1fr) 220px minmax(0,1fr);gap:32px}
+    .veh-right{max-width:380px}
+    .veh-head h2{font-size:clamp(30px,2.4vw,40px)}
+  }
+  @media(min-width:1024px) and (max-height:900px){
+    .veh-ui{padding-top:96px;padding-bottom:52px}
+    .veh-stage{top:92px;height:calc(100% - 196px)}
+    .veh-cols{margin-top:20px}
+    .veh-left{gap:8px}.veh-right .veh-panel[data-step="0"]{gap:10px}
+    .srow{padding-block:5px}.sval{font-size:20px}
+    .srow small{display:none}
+    .veh-card-in{padding:20px 24px 12px;gap:12px}.veh-card-t{font-size:20px}.veh-photo{aspect-ratio:2/1}.veh-card-p{font-size:14px;line-height:1.4}.veh-facts .srow{padding-block:7px}
+    [data-mode="v2"] .veh-right{max-width:440px}
+    .veh-panel:not([data-step="0"]) .aspect-\[16\/9\]{aspect-ratio:2/1;margin-bottom:12px}
+  }
+  @media(min-width:1024px) and (max-height:760px){
+    .veh-head{gap:12px}.veh-head h2{font-size:30px}
+    .srow{padding-block:3px}.sval{font-size:18px}
+    .veh-left{gap:4px}
+    .veh-ui{padding-top:88px;padding-bottom:44px}
+    .veh-stage{top:86px;height:calc(100% - 170px)}
+  }
+  @media(max-width:1023px){
+    .veh-link{display:none}
+    .veh-panel.on{opacity:1;visibility:visible}
+    .veh-card{position:relative;order:3;margin:20px var(--margin) 0;width:auto;height:auto;display:none;visibility:visible;opacity:1;overflow:visible}
+    .veh-card.on{display:block}
+    .veh-card-in{position:static}
+    .veh-sticky{padding-inline:0}
+    .veh-head,.veh-cols,.veh-bar{padding-inline:var(--margin)}
+    .veh-stage{height:min(62svh,520px)}
+    .veh-panel[data-step="0"]{gap:28px}
+  }
+
+  /* ---------- mobile: pinned rocket on top, stage card as a bottom sheet, specs in an accordion ---------- */
+  .veh-specs,.veh-peek,.veh-sheet-x{display:none}
+  .acc{border-top:1px solid var(--border)}.acc:last-child{border-bottom:1px solid var(--border)}
+  .acc-s{display:flex;justify-content:space-between;align-items:center;height:48px;cursor:pointer;list-style:none;color:var(--muted-foreground)}
+  .acc-s::-webkit-details-marker{display:none}
+  .acc[open] .acc-s{color:var(--primary)}
+  .acc[open] .acc-i>:first-child,.acc:not([open]) .acc-i>:last-child{display:none}
+  @media(max-width:1023px){
+    .veh-track{height:420vh}
+    .veh-sticky{position:sticky;top:0;height:100svh;padding:72px 0 0;overflow:hidden}
+    .veh-head{margin-bottom:0;gap:20px;padding-top:12px;position:relative;z-index:7;background:#000;padding-bottom:10px}
+    .veh-bar{position:relative;z-index:7;background:#000;margin-top:0;padding-bottom:8px}
+    .veh-stage{clip-path:inset(0 -60vw)}
+    .veh-head h2{font-size:24px}
+    .veh-head .eyebrow{display:none}
+    .veh-head>div.border{align-self:stretch;width:100%;display:flex}
+    .veh-head .seg{flex:1 1 0;text-align:center;padding:10px 6px;white-space:nowrap}
+    .veh-bar{order:2}
+    .veh-stage{order:3;flex:1 1 0;min-height:0;height:auto;margin:8px auto 56px}
+    .veh-stage{translate:-62px 0}
+    .hot{left:calc(100% + 28px)}
+    .hot-tip{left:calc(100% + 12px)}
+    .veh-cols{position:static;display:block;height:0;margin:0;gap:0}
+    .veh-left,.veh-panel[data-step="0"],.veh-gap{display:none}
+    .veh-specs{display:block;padding-block:56px 0}
+    .veh-peek{display:block;position:absolute;left:0;right:0;bottom:22px;text-align:center;color:var(--muted-foreground);transition:opacity .4s;z-index:6}
+    [data-open="1"] .veh-peek{opacity:0}
+    /* bottom sheet (V1 panel + V2 card) */
+    .veh-panel:not([data-step="0"]),.veh-card{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;max-height:38svh;overflow:auto;z-index:20;
+      background:rgb(0 0 0/.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:0;border-top:1px solid var(--border-strong);padding:18px var(--margin) 24px;margin:0;display:block;
+      transform:translateY(105%);opacity:1;visibility:hidden;clip-path:none;transition:transform .55s var(--ease),visibility 0s .55s}
+    .veh-panel.on:not([data-step="0"]),.veh-card.on{transform:none;visibility:visible;transition:transform .55s var(--ease),visibility 0s}
+    .veh-card-in{position:static;padding:0;width:auto!important;gap:12px;opacity:1}
+    .veh-card-t,.veh-panel h3{font-size:20px}
+    .veh-photo,.veh-panel:not([data-step="0"]) .aspect-\[16\/9\]{display:none}
+    .veh-panel .srow,.veh-card .srow{padding-block:8px}.veh-card .sval{font-size:20px}
+    .veh-nav{padding-right:44px}
+    /* bottom sheet typography: compact on phones (V1 panel + V2 card) */
+    .veh-panel:not([data-step="0"]),.veh-card{padding-top:14px}
+    .veh-card .veh-card-t,.veh-panel:not([data-step="0"]) h3{font-size:16px;line-height:1.2;margin-bottom:8px}
+    .veh-card .veh-card-p,.veh-panel:not([data-step="0"]) p{font-size:12.5px;line-height:1.4;margin-bottom:10px}
+    .veh-card .sval{font-size:15px}
+    .veh-card .srow .label,.veh-panel:not([data-step="0"]) .label{font-size:10px}
+    .veh-panel:not([data-step="0"]) b.label{font-size:11px}
+    .veh-card .srow,.veh-panel:not([data-step="0"]) .py-2\.5{padding-block:6px}
+    .veh-card-in{gap:8px}
+    .veh-nav-b button{height:28px;font-size:10px;padding:0 8px}
+    .veh-sheet-x{width:28px;height:28px}
+    .veh-frame{display:none}
+    .veh-card{clip-path:none}.veh-card::after{display:none}
+    .veh-sheet-x{display:grid;place-items:center;position:absolute;top:14px;right:var(--margin);width:32px;height:32px;border:1px solid var(--border-strong);background:#000;color:#fff;z-index:2}
+  }
+</style>

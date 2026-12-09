@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import LiveBar from '../../components/LiveBar.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Eyebrow from '../../components/Eyebrow.astro';
+import Button from '../../components/Button.astro';
+import { STUBS } from '../../data/nav';
+export function getStaticPaths(){return STUBS.map(s=>({params:{slug:s.slug},props:s}))}
+const s=Astro.props;
+---
+<Base title={`${s.title} · Firefly Aerospace`}>
+<LiveBar/><Header/>
+<main>
+  <section class="relative min-h-[70svh] flex items-end overflow-hidden">
+    <div class="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black to-transparent"></div>
+    <div class="wrap relative pb-16 lg:pb-24 pt-48">
+      <nav class="label l-sm text-white/55 mb-10 flex gap-3" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>{s.section}</span>{s.section!==s.title&&<><span>/</span><span class="text-white">{s.title}</span></>}</nav>
+      <Eyebrow>{s.section}</Eyebrow>
+      <h1 class="display d-2xl mt-6">{s.title}</h1>
+      <p class="body-lg text-white/85 max-w-[720px] mt-6">{s.desc||'Prototype placeholder page.'}</p>
+      <p class="label l-sm text-white/55 mt-10">Prototype placeholder · page not designed yet</p>
+      <div class="mt-6"><Button variant="outline" size="lg" href="/">Back to Alpha</Button></div>
+    </div>
+  </section>
+</main>
+<Footer/>
+</Base>

@@ -1,0 +1,10 @@
+---
+import Icon from './Icon.astro';
+---
+<div id="livebar" class="relative bg-primary text-primary-foreground min-h-11 flex items-center justify-center gap-4 px-4 py-3 md:py-0 md:px-12">
+  <span class="inline-flex items-center gap-2 h-[23px] px-3 bg-black label l-sm text-primary md:text-white shrink-0"><i class="w-1.5 h-1.5 bg-primary"></i>Live now</span>
+  <span class="label l-sm flex-1 md:flex-none">Blue Ghost Mission 2 · Riders 2 the Dark launch livestream</span>
+  <span class="hidden md:block w-px h-3 bg-black/90"></span>
+  <a href="#" class="label l-sm inline-flex items-center gap-3" aria-label="Watch live"><span class="hidden md:inline">Watch live</span> <Icon n="arrow_outward"/></a>
+  <button data-close-livebar aria-label="Hide announcement" class="md:absolute md:right-5 md:top-1/2 md:-translate-y-1/2 shrink-0"><Icon n="close"/></button>
+</div>

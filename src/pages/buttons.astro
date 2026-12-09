@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+const variants=['primary','secondary','outline','ghost','destructive'];
+const states=[['Default',''],['Hover','is-hover'],['Pressed','is-active'],['Disabled','is-disabled']];
+const sizes=['lg','md','sm'];
+---
+<Base title="Buttons · Firefly">
+<main class="wrap py-16 grid gap-16">
+  <h1 class="display d-sm">Buttons</h1>
+  {sizes.map(sz=>(<section class="grid gap-6"><h2 class="label l-md text-white/55">Size {sz}</h2>
+    <div class="grid gap-8">{variants.map(v=>(<div class="grid md:grid-cols-[160px_1fr] gap-4 items-center"><span class="label l-sm text-white/55">{v}</span>
+      <div class="flex flex-wrap gap-8 items-center">{states.map(([n,c])=>(<div class="grid gap-2 justify-items-start"><Button variant={v} size={sz} class={c} icon={v==='ghost'?'arrow_forward':'arrow_forward'}>Label</Button><span class="label l-xs text-white/40">{n}</span></div>))}
+      <div class="grid gap-2 justify-items-start"><Button variant={v} size={sz}>Focus (Tab)</Button><span class="label l-xs text-white/40">Focus</span></div></div></div>))}</div></section>))}
+  <section data-theme="on-accent" class="bg-background text-foreground p-10 grid gap-4"><h2 class="label l-md">On accent</h2>
+    <div class="flex gap-6 flex-wrap"><Button variant="black" size="lg">Black</Button><Button variant="outline" size="lg">Outline</Button></div></section>
+</main></Base>

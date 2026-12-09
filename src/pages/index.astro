@@ -1,0 +1,131 @@
+---
+import Base from '../layouts/Base.astro';
+import LiveBar from '../components/LiveBar.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Button from '../components/Button.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import Split from '../components/Split.astro';
+import Features from '../components/Features.astro';
+import FeatureShowcase from '../components/FeatureShowcase.astro';
+import Vehicle from '../components/Vehicle.astro';
+import Icon from '../components/Icon.astro';
+const upcoming = [['2027','National Security','Confidential','SLC-2, Vandenberg SFB'],['TBA','QuickSounder','NASA','SLC-2, Vandenberg SFB'],['TBA','INCUS','NASA','Pad 0A, Wallops, VA'],['TBA','VICTUS SOL','U.S. Space Force','SLC-2, Vandenberg SFB'],['TBA','Synspective StriX','Synspective','Vandenberg & Wallops']];
+const missions = [
+  {code:'Alpha FLTA007',title:'Stairway to Seven',date:'Mar 11, 2026',customer:'Lockheed Martin (demo payload)',site:'Firefly SLC-2, Vandenberg SFB, CA',outcome:'Success',img:'/photos/mission-card-1-480x600.jpg'},
+  {code:'Alpha FLTA006',title:'Message in a Booster',date:'Apr 29, 2025',customer:'Lockheed Martin',site:'Firefly SLC-2, Vandenberg SFB, CA',outcome:'Mishap',img:'/photos/hero-mission-1920x870.png'},
+  {code:'Alpha FLTA005',title:'Noise of Summer',date:'Jul 3, 2024',customer:'NASA',site:'Firefly SLC-2, Vandenberg SFB, CA',outcome:'Success',img:'/photos/ai-solutions-1.jpg'},
+  {code:'Alpha FLTA004',title:'Fly the Lightning',date:'Dec 22, 2023',customer:'Lockheed Martin',site:'Firefly SLC-2, Vandenberg SFB, CA',outcome:'Off-nominal orbit',img:'/photos/misc-a1abc4d4.jpg'},
+  {code:'Alpha FLTA003',title:'VICTUS NOX',date:'Sep 14, 2023',customer:'U.S. Space Force',site:'Firefly SLC-2, Vandenberg SFB, CA',outcome:'Success',img:'/photos/misc-607ad979.png'},
+  {code:'Alpha FLTA002',title:'To The Black',date:'Oct 1, 2022',customer:'Test Flight',site:'Firefly SLC-2, Vandenberg SFB, CA',outcome:'Reached orbit',img:'/photos/misc-62eddbc5.png'}];
+const explore = [['Eclipse','Medium-lift launch vehicle','/photos/mega-menu-launch-2.jpg'],['Responsive Space','On-demand launch & in-space services','/photos/misc-809651bf.png'],['All Alpha missions',"See what's launching next",'/photos/mission-card-1-480x600.jpg']];
+---
+<Base title="Alpha · Firefly Aerospace">
+<LiveBar/><Header/>
+<main>
+  <section class="relative min-h-[calc(100svh-44px)] flex items-end overflow-hidden brackets-host">
+    <img src="/photos/launch-vehicles-960x1080.jpg" alt="Alpha lifting off" class="absolute inset-0 w-full h-full object-cover">
+    <div class="absolute inset-0 bg-black/30"></div><div class="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black to-transparent"></div>
+    <div class="wrap absolute inset-x-0 top-8 lg:top-[136px] z-[2]">
+      <nav class="label l-sm text-white/55 flex gap-3" aria-label="Breadcrumb"><a href="#">Home</a><span>/</span><span>Launch</span><span>/</span><span class="text-white">Alpha</span></nav>
+    </div>
+    <div class="wrap relative pb-16 lg:pb-24 pt-40">
+      <Eyebrow>Launch / Responsive Launch Vehicle</Eyebrow>
+      <h1 class="display d-2xl mt-6">Alpha</h1>
+      <p class="body-lg text-white/85 max-w-[720px] mt-6">Alpha is the only operational U.S. 1-ton launcher and the first commercial rocket to launch a satellite to orbit with just 24-hour notice.</p>
+      <div class="flex flex-wrap gap-4 mt-10"><Button size="lg" href="#cta">Fly with us</Button><Button size="lg" variant="outline" href="#missions">Alpha missions</Button></div>
+    </div>
+  </section>
+
+  <Split title="Ready for launch" img="/photos/mega-menu-launch-840x520.jpg">
+    <p>Firefly has made responsive launch the baseline operations for Alpha in support of dedicated satellites, multi-payload deployments, and hypersonic testing.</p>
+    <p>Alpha can be launched domestically from Firefly's east and west coast U.S. launch sites and internationally with a growing number of resilient launch sites, including the Esrange Space Center in Sweden.</p>
+    <Button slot="cta" variant="outline" href="#">Launch sites</Button>
+  </Split>
+
+  <Vehicle variant="v1"/>
+  <Vehicle variant="v2"/>
+
+  <Split flip title="Repeatable reliability for your mission" img="/photos/mega-menu-motion-page-1920x707.jpg">
+    <p>Alpha is built with patented tap-off cycle engines, which reduces complexity with fewer parts and improves reliability compared to staged combustion or gas generator cycles. Firefly also utilizes advanced carbon fiber composites for Alpha's entire airframe and linerless cryogenic propellant tanks, enabling a strong, lightweight vehicle with competitive pricing.</p>
+  </Split>
+  <FeatureShowcase items={[
+    ['Carbon Composite Structures','Lifting heavier payloads at a lower cost with high-strength, lightweight carbon fiber composites.','/photos/misc-809651bf.png'],
+    ['Patented Propulsion Technologies','Improving reliability with simple, high-performance tap-off cycle engines.','/photos/misc-1cd0c70d.jpg'],
+    ['"Test Like You Fly" Verification','Advancing mission assurance with robust acceptance testing for each critical component, engine, and vehicle stage.','/photos/mega-menu-motion-preview-840x520.png'],
+    ['Vertically Integrated Components','Scaling efficiencies and quality assurance using common components across all Firefly vehicle lines.','/photos/mission-card-1-480x600.jpg']]}/>
+
+  <Split title="Responsive launch services" img="/photos/misc-1cd0c70d.jpg">
+    <p>As the first rocket to launch with just 24-hour notice, Alpha is well-equipped to launch and deploy critical assets in response to dynamic changes in space. Alpha can also be paired with Firefly's Elytra orbital vehicles to provide responsive in-space services, such as maneuverability, delivery, and space domain awareness across cislunar space.</p>
+    <Button slot="cta" variant="outline" href="#">Learn more</Button>
+  </Split>
+  <Features items={[['Rapid Production & Testing','Automated in-house manufacturing and rapid, iterative testing to support responsive space missions.','fire'],['Onsite Payload Processing','Dedicated facility with clean room to rapidly fuel, checkout, and integrate hypergolic spacecraft and SmallSats.','satellite'],['Deployable Launch Systems','Mobile infrastructure equipped to launch Alpha from any location with as little as seven-day notice.','globe'],['On-Demand Launch','Proven ability to encapsulate, mate, launch, and deploy payloads with just 24-hour notice.','rocket']]}/>
+
+  <section class="wrap pb-16 lg:pb-[120px]"><a href="#" class="group grid lg:grid-cols-[1.4fr_1fr] border border-border">
+    <div class="relative aspect-[16/9] overflow-hidden"><img src="/photos/mission-card-1-480x600.jpg" alt="" decoding="async" class="absolute inset-0 w-full h-full object-cover zoom-img"></div>
+    <div class="p-8 lg:p-12 grid content-between gap-8"><div class="grid gap-5"><Eyebrow>Alpha launch feature</Eyebrow><h2 class="display d-xs">Alpha Flight 7 successfully launches and performs a stage two engine relight!</h2></div><span class="btn-w self-start"><span class="btn btn-ghost group-hover:!text-primary" style="--fg:var(--foreground)">Read more <Icon n="arrow_forward"/></span></span></div>
+  </a></section>
+
+  <section id="missions" data-theme="on-accent" class="overflow-x-clip bg-background text-foreground py-16 lg:py-[120px]">
+    <div class="wrap">
+      <div class="flex flex-wrap justify-between items-end gap-6 mb-12"><h2 class="display d-xl">Upcoming missions</h2><Button variant="outline" href="/p/missions/">All Alpha missions</Button></div>
+      <div class="border-t border-black">
+        {upcoming.map(([d,t,c,st])=>(<a href="/p/missions/" class="mrow relative grid lg:grid-cols-[140px_1fr_200px_260px_80px] gap-2 lg:gap-6 items-center py-5 border-b border-black">
+          <span class="label l-sm text-black/55">{d}</span><b class="h-sm">{t}</b>
+          <span class="label l-sm flex items-center gap-2"><i class="w-2 h-2 bg-primary border border-black"></i>Alpha</span>
+          <span class="text-sm">{c} · {st}</span><span class="label l-sm lg:text-right">Upcoming</span></a>))}
+      </div>
+    </div>
+  </section>
+
+  <section id="past-missions" class="overflow-x-clip bg-background py-16 lg:py-[120px]">
+    <div class="wrap" data-carousel>
+      <div class="flex justify-between items-end gap-6 mb-12"><h2 class="display d-xl">Past missions</h2>
+        <div class="flex gap-2"><button data-car="-1" aria-label="Previous missions" class="car-b"><Icon n="chevron_left" s={20}/></button><button data-car="1" aria-label="Next missions" class="car-b"><Icon n="chevron_right" s={20}/></button></div></div>
+      <div data-car-track class="car-track flex gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory">
+        {missions.map(m=>(
+        <a href="/p/missions/" class="mcard group relative block overflow-hidden shrink-0 snap-start w-[82%] sm:w-[46%] lg:w-[31.5%] min-h-[560px] lg:min-h-[640px] border border-border-faint">
+          <img src={m.img} alt="" loading="lazy" decoding="async" class="mcard-img absolute inset-0 w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10"></div>
+          <div class="relative h-full min-h-[inherit] flex flex-col justify-between p-6 lg:p-8">
+            <div class="flex items-start justify-between"><span class="label l-sm border border-white/70 px-2.5 py-1.5">Past</span><span class="label l-sm text-white/70">{m.outcome}</span></div>
+            <div>
+              <div class="label l-sm text-white/55">{m.code}</div>
+              <h3 class="display d-xs mt-2">{m.title}</h3>
+              <div class="label l-sm flex items-center gap-2 mt-3"><i class="w-2.5 h-2.5 bg-primary"></i>Alpha</div>
+              <dl class="mt-6">
+                {[['Date',m.date],['Customer',m.customer],['Launch site',m.site]].map(([k,v])=>(<div class="flex justify-between gap-6 py-3 border-t border-white/20"><dt class="label l-sm text-white/55">{k}</dt><dd class="text-sm text-right">{v}</dd></div>))}
+              </dl>
+            </div>
+          </div>
+        </a>))}
+      </div>
+      <div class="car-bars flex gap-2 mt-8" aria-hidden="true">{missions.map(()=>(<i></i>))}</div>
+    </div>
+  </section>
+
+  <section class="wrap py-16 lg:py-[120px]">
+    <h2 class="display d-sm mb-12">Keep exploring</h2>
+    <div class="explore grid md:grid-cols-3 gap-6">{explore.map(([t,p,i])=>(<a href="#" class="xcard group relative border border-border"><div class="relative aspect-[4/3] overflow-hidden"><img src={i} alt="" decoding="async" class="absolute inset-0 w-full h-full object-cover zoom-img"></div><div class="p-6 flex justify-between items-start gap-4"><div><b class="t-sm">{t}</b><p class="body-xs text-white/55 mt-2">{p}</p></div><Icon n="arrow_outward" s={20}/></div></a>))}</div>
+  </section>
+
+  <section id="cta" class="relative min-h-[80svh] flex items-end overflow-hidden brackets">
+    <img src="/photos/ready-to-fly-contact-1920x1080.png" alt="" decoding="async" class="absolute inset-0 w-full h-full object-cover"><div class="absolute inset-0 bg-black/45"></div><div class="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black to-transparent"></div>
+    <div class="wrap relative py-24 grid gap-8 max-w-[880px] mx-0 lg:ml-[var(--margin)]">
+      <Eyebrow>Launch</Eyebrow><h2 class="display d-2xl">Launch on Alpha</h2>
+      <p class="body-md text-white/85 max-w-[720px]">Firefly is ramping up Alpha production and ready to launch your next mission. Alpha supports dedicated launches and rideshare missions with competitive pricing to customers' preferred orbits.</p>
+      <div><Button size="lg">Fly with us</Button></div>
+    </div>
+  </section>
+
+</main>
+<Footer/>
+<div class="ver-toggle" role="group" aria-label="Product page version">
+  <button data-product="v1" aria-pressed="true" class="label l-md">Product V1</button>
+  <button data-product="v2" aria-pressed="false" class="label l-md">Product V2</button>
+  <span class="ver-sep"></span>
+  <button data-view="desktop" aria-pressed="true" class="label l-md">Desktop</button>
+  <button data-view="mobile" aria-pressed="false" class="label l-md">Mobile</button>
+</div>
+<div class="mob-frame" hidden><iframe title="Mobile preview" src="about:blank"></iframe></div>
+</Base>

@@ -1,0 +1,8 @@
+---
+import Icon from './Icon.astro';
+// variant: primary | secondary | outline | ghost | destructive | black · size: sm | md | lg · state classes (is-hover/is-active/is-disabled) are for the preview page
+const { variant='primary', size='md', href, icon='arrow_forward', disabled=false, class: c='', ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+const attrs = href ? { href, 'aria-disabled': disabled || undefined } : { disabled, type: rest.type ?? 'button' };
+---
+<span class="btn-w"><Tag {...attrs} {...rest} class:list={['btn',`btn-${variant}`,size!=='md'&&`btn-${size}`,c]}><slot/>{icon&&<Icon n={icon}/>}</Tag></span>

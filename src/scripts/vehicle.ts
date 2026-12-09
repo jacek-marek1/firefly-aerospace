@@ -1,0 +1,239 @@
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isDesktop = () => matchMedia('(min-width: 1024px)').matches;
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (x: number) => x * x * (3 - 2 * x);
+const frameCache: HTMLImageElement[] = [];
+
+function init(sec: HTMLElement) {
+  const mode = sec.dataset.mode || 'v1';
+  const track = sec.querySelector<HTMLElement>('.veh-track')!;
+  const stage = sec.querySelector<HTMLElement>('.veh-stage')!;
+  const cam = sec.querySelector<HTMLElement>('.veh-cam')!;
+
+  // ---------- 360° turntable ----------
+  const cv = sec.querySelector<HTMLCanvasElement>('.veh-tt')!;
+  const N = +cv.dataset.frames!, src = cv.dataset.src!, ctx = cv.getContext('2d')!;
+  const imgs = frameCache;
+  let cur = 0, target = 0, drag = false, lx = 0, resumeAt = 0, visible = false;
+  cv.width = 400; cv.height = 3000;
+  const ok = (im?: HTMLImageElement) => !!im && im.complete && im.naturalWidth > 0;
+  const wrapI = (v: number) => ((v % N) + N) % N;
+  const draw = (pos: number) => {
+    const i = Math.floor(pos), f = pos - i, A = imgs[i % N], B = imgs[(i + 1) % N];
+    if (!ok(A)) return;
+    ctx.clearRect(0, 0, cv.width, cv.height); ctx.globalAlpha = 1; ctx.drawImage(A, 0, 0, cv.width, cv.height);
+    if (f > .001 && ok(B)) { ctx.globalAlpha = f; ctx.drawImage(B, 0, 0, cv.width, cv.height); ctx.globalAlpha = 1; }
+  };
+  if (!imgs.length) for (let i = 0; i < N; i++) { const im = new Image(); im.src = `${src}${String(i).padStart(4, '0')}.png`; imgs.push(im); }
+  imgs[0].addEventListener('load', () => draw(0)); draw(0);
+  stage.addEventListener('pointerdown', e => { if ((e.target as HTMLElement).closest('.hot')) return; drag = true; lx = e.clientX; stage.setPointerCapture(e.pointerId); stage.style.cursor = 'grabbing'; });
+  stage.addEventListener('pointermove', e => { if (!drag) return; target -= (e.clientX - lx) * .4; lx = e.clientX; });
+  const up = () => { drag = false; stage.style.cursor = 'grab'; resumeAt = performance.now() + 1500; };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(sec);
+
+  // ---------- camera: climb the rocket (keyframes bottom -> top) ----------
+  // f = focus point along the rocket image (0 top … 1 bottom), s = zoom
+  const KF = [{ f: .5, s: 1 }, { f: .84, s: 2.6 }, { f: .55, s: 2.3 }, { f: .31, s: 2.5 }, { f: .08, s: 2.8 }, { f: .5, s: 1 }]; // last = exit: glide back to the full view before the section un-pins
+  const SEG = 5;
+  let camT = 0, tgtT = 0, active = -1;
+  const mapScroll = () => {
+    const r = track.getBoundingClientRect(), max = track.offsetHeight - innerHeight;
+    const t = clamp(-r.top / max) * SEG, i = Math.min(SEG - 1, Math.floor(t)), fr = t - i;
+    return i + smooth(clamp((fr - .22) / .56)); // hold at every stage, glide between
+  };
+
+  // ---------- panels, tabs, scramble ----------
+  const panels = [...sec.querySelectorAll<HTMLElement>('.veh-panel, .veh-card')];
+  const sticky = sec.querySelector<HTMLElement>('.veh-sticky')!;
+  const hots = [...sec.querySelectorAll<HTMLElement>('.hot')];
+  const k: number[] = panels.map(() => 0);
+  const rightCol = sec.querySelector<HTMLElement>('.veh-right')!;
+  const poi = sec.querySelector<HTMLElement>('.veh-poi'), glow = sec.querySelector<HTMLElement>('.veh-glow');
+  const linkPath = sec.querySelector<SVGPathElement>('.veh-link path');
+  const linkDot = sec.querySelector<SVGRectElement>('.veh-link rect');
+  const frameEl = sec.querySelector<HTMLElement>('.veh-frame'); let best2 = -1, bestK2 = 0;
+  const bA = sec.querySelector<SVGPathElement>('.vb-a'), bB = sec.querySelector<SVGPathElement>('.vb-b');
+  const setActive = (n: number) => {
+    if (n === active) return; active = n;
+    panels.forEach(p => p.classList.toggle('on', +p.dataset.step! === n));
+    hots.forEach(h => h.classList.toggle('is-active', +h.dataset.goto! === n));
+    syncSeg();
+    sec.querySelectorAll<HTMLButtonElement>('[data-step-nav]').forEach(b => { const t = n + +b.dataset.stepNav!; b.disabled = t < 1 || t > 4; });
+    sec.dataset.open = n > 0 ? '1' : '';
+  };
+  sec.querySelectorAll<HTMLElement>('[data-step-nav]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const t = active + +b.dataset.stepNav!; if (t >= 1 && t <= 4) goStep(t); }));
+  addEventListener('resize', () => sec.querySelectorAll<HTMLElement>('.veh-photo').forEach(p => { p.style.height = ''; p.style.aspectRatio = ''; }));
+  const goStep = (k: number) => {
+    const lenis = (window as any).__lenis;
+    const max = track.offsetHeight - innerHeight, top = track.getBoundingClientRect().top + scrollY;
+    const y = top + (k / SEG) * max;
+    lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo({ top: y, behavior: 'smooth' });
+  };
+  // mobile: swipe the bottom sheet left/right to jump between stages
+  panels.forEach(p => {
+    if (+p.dataset.step! === 0) return;
+    let sx = 0;
+    p.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    p.addEventListener('touchend', e => {
+      if (isDesktop()) return;
+      const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) < 50) return;
+      const n = active + (dx < 0 ? 1 : -1); if (n >= 1 && n <= 4) goStep(n);
+    });
+  });
+  // Overview / Exterior / Cutaway: one segmented control (Overview = zoomed-out data view, Exterior = explore stages, Cutaway = blueprint overlay)
+  let viewMode = 'Exterior';
+  const segBtns = [...sec.querySelectorAll<HTMLElement>('[data-view]')];
+  function syncSeg() {
+    const cur = viewMode === 'Cutaway' ? 'Cutaway' : (active > 0 ? 'Exterior' : 'Overview');
+    segBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === cur)));
+  }
+  segBtns.forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.view!;
+    if (v === 'Overview') { viewMode = 'Exterior'; goStep(0); }
+    else if (v === 'Exterior') { viewMode = 'Exterior'; if (active <= 0) goStep(1); }
+    else viewMode = 'Cutaway';
+    sec.setAttribute('data-view-mode', viewMode); syncSeg();
+  }));
+  sec.querySelectorAll<HTMLElement>('[data-goto]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.goto!; if (n > 0 && viewMode === 'Cutaway') { viewMode = 'Exterior'; sec.setAttribute('data-view-mode', viewMode); syncSeg(); } goStep(b.classList.contains('hot') && n === active ? 0 : n); }));
+
+  // ---------- starfield: calm, layered, parallax tied to the climb (no streaks) ----------
+  const sc = sec.querySelector<HTMLCanvasElement>('.veh-stars')!, sx = sc.getContext('2d')!;
+  const horizon = sec.querySelector<HTMLElement>('.veh-horizon');
+  // three depth layers (far / mid / near); `h` = altitude threshold: higher up, more stars appear
+  type Star = { x: number; y: number; z: number; p: number; r: number; a: number; par: number; tw: boolean; g: boolean; h: number };
+  const layer = (n: number, z: number, r: number, a: number, par: number, tw: number, g: number): Star[] =>
+    Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), z, p: Math.random() * 6.28, r, a, par, tw: Math.random() < tw, g: Math.random() < g, h: Math.random() }));
+  const stars: Star[] = [...layer(140, .2, 1, .26, .08, 0, 0), ...layer(52, .55, 1, .55, .2, .12, 0), ...layer(16, .9, 2, .9, .38, .5, .18)];
+  const streaksOn = new URLSearchParams(location.search).get('streaks') !== '0'; // test: ?streaks=0 turns the speed streaks off
+  let vel = 0;
+  let W = 0, H = 0, dpr = 1, mx = 0, smx = 0;
+  const resize = () => { dpr = Math.min(2, devicePixelRatio || 1); const r = sc.getBoundingClientRect(); W = r.width; H = r.height; sc.width = W * dpr; sc.height = H * dpr; };
+  new ResizeObserver(resize).observe(sc); resize();
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; }, { passive: true });
+  const drawStars = (t: number, climb: number, v = 0) => {
+    smx += (mx - smx) * .04;
+    sx.setTransform(dpr, 0, 0, dpr, 0, 0); sx.clearRect(0, 0, W, H);
+    const alt = Math.min(1, climb / 4); // 0 on the ground → 1 in orbit
+    for (const s of stars) {
+      // altitude fade-in: low down only the brightest few, in orbit the full field
+      const vis = Math.max(0, Math.min(1, (alt * 1.3 + .3 - s.h) * 3.5)); if (vis <= 0) continue;
+      const yy = s.y * H + climb * H * s.par + (reduce ? 0 : t * .003 * s.z);
+      const y = ((yy % H) + H) % H, x = s.x * W + smx * 24 * s.z;
+      const tw = s.tw && !reduce ? .78 + .22 * Math.sin(t * .0004 + s.p) : 1; // gentle, slow breathing
+      sx.globalAlpha = s.a * tw * vis;
+      sx.fillStyle = s.g ? '#D0DF00' : '#fff';
+      const len = streaksOn && !reduce ? Math.min(16, v * 1.2) * s.z : 0; // trail above the star while scrolling fast
+      const rad = s.z < .3 ? .55 : s.z < .7 ? .75 : 1.15;
+      sx.beginPath(); sx.arc(x, y, rad, 0, 6.2832); sx.fill(); // sub-pixel, anti-aliased: no pixel snapping, no jitter
+      if (len > 1) sx.fillRect(x - rad, y - len, rad * 2, len);
+    }
+    sx.globalAlpha = 1;
+  };
+
+  // ---------- main loop ----------
+  const altEl = sec.querySelector<HTMLElement>('.veh-altv')!;
+  let lastY = scrollY;
+  const loop = (t: number) => {
+    requestAnimationFrame(loop);
+    if (!visible) return;
+    // rotation: auto-spin + scroll adds a bit, drag takes over
+    const dy = scrollY - lastY; lastY = scrollY;
+    if (!drag) { if (!reduce && performance.now() > resumeAt) target += .2; target += dy * .05; }
+    cur += (target - cur) * .08; draw(wrapI(cur));
+    // camera
+    tgtT = viewMode === 'Cutaway' ? 0 : mapScroll(); // Cutaway always shows the whole vehicle, zoomed out
+    camT += (tgtT - camT) * (reduce ? 1 : .08);
+    const i = Math.min(SEG - 1, Math.floor(camT)), fr = camT - i;
+    const a = KF[i], b = KF[i + 1], f = a.f + (b.f - a.f) * fr, s = a.s + (b.s - a.s) * fr;
+    const Hh = stage.clientHeight, ty = -(f - .5) * Hh * s;
+    cam.style.transform = `translate3d(0,${ty.toFixed(1)}px,0) scale(${s.toFixed(3)})`;
+    cam.style.setProperty('--s', s.toFixed(3));
+    if (poi) { const w = stage.clientWidth * s; poi.style.width = (w * 1.3).toFixed(0) + 'px'; poi.style.height = (w * .95).toFixed(0) + 'px'; }
+    if (glow) glow.style.transform = `translate3d(${(smx * 40).toFixed(1)}px,0,0)`;
+    stage.style.setProperty('--s', s.toFixed(3));
+    setActive(camT > 4.5 ? 0 : Math.round(camT));
+    if (isDesktop()) {
+      let best = -1, bestK = 0;
+      best2 = -1; bestK2 = 0;
+      panels.forEach((p, i) => {
+        const n = +p.dataset.step!; if (n === 0) return;
+        const tg = n === active ? 1 : 0; k[i] += (tg - k[i]) * (reduce ? 1 : mode === 'v2' ? .07 : .14); if (Math.abs(tg - k[i]) < .003) k[i] = tg;
+        if (k[i] <= 0) { if (p.style.visibility !== 'hidden') { p.style.visibility = 'hidden'; p.style.opacity = '0'; p.style.clipPath = ''; if (mode === 'v2') { p.style.width = '0'; p.style.height = '0'; } } return; }
+        const h = hots.find(x => +x.dataset.goto! === n)!, hr = h.getBoundingClientRect(), cr = sticky.getBoundingClientRect();
+        const e = mode === 'v2' ? smooth(k[i]) : 1 - Math.pow(1 - k[i], 3), c = 1 - e;
+        if (k[i] > bestK) { bestK = k[i]; best = i; best2 = i; bestK2 = k[i]; }
+        if (mode === 'v2') {
+          // V2: the "+" grows into the card and lands in the right column (same layout as V1, more room)
+          const inner = p.querySelector<HTMLElement>('.veh-card-in')!, rr = rightCol.getBoundingClientRect();
+          const fw = Math.min(rr.width, cr.width - 48); inner.style.width = fw + 'px';
+          // never overlap the tabs: card starts below them; if it is too tall for the screen, the photo shrinks to fit
+          const tabs = sec.querySelector<HTMLElement>('.veh-head .border'), minTop = Math.max(96, (tabs ? tabs.getBoundingClientRect().bottom - cr.top : 96) + 44), avail = cr.height - minTop - 72;
+          let fh = inner.offsetHeight + 2;
+          const ph = inner.querySelector<HTMLElement>('.veh-photo');
+          if (ph && fh > avail + 1) { ph.style.height = Math.max(70, ph.offsetHeight - (fh - avail)) + 'px'; ph.style.aspectRatio = 'auto'; fh = inner.offsetHeight + 2; }
+          const fl = rr.left - cr.left + (rr.width - fw), ft = clamp(rr.top - cr.top + 32, minTop, Math.max(minTop, cr.height - fh - 72));
+          const pl = hr.left - cr.left, pt = hr.top - cr.top, L = (a: number, b: number) => a + (b - a) * e;
+          p.style.left = L(pl, fl).toFixed(1) + 'px'; p.style.top = L(pt, ft).toFixed(1) + 'px';
+          p.style.width = L(hr.width, fw).toFixed(1) + 'px'; p.style.height = L(hr.height, fh).toFixed(1) + 'px';
+          p.style.setProperty('--ch', Math.min(24, .3 * Math.min(L(hr.width, fw), L(hr.height, fh))).toFixed(1) + 'px');
+          p.style.visibility = 'visible'; p.style.opacity = String(clamp(e / .3)); // soft fade-in, no colour flash
+          p.style.setProperty('--ci', String(clamp((e - .55) / .45)));
+        } else {
+          // V1: card in the right column unfolds from the "+" point; a pointer line links them
+          const pr = p.getBoundingClientRect(), px = hr.left + hr.width / 2, py = hr.top + hr.height / 2;
+          p.style.visibility = 'visible'; p.style.opacity = String(Math.min(1, k[i] * 2.5));
+          { // unfold from the "+" point as a rectangle with the bottom-right corner cut
+            const x0 = (px - pr.left) * c, x1 = pr.width - (pr.right - px) * c, y0 = (py - pr.top) * c, y1 = pr.height - (pr.bottom - py) * c, cc = Math.min(24, (x1 - x0) / 2, (y1 - y0) / 2);
+            p.style.clipPath = `polygon(${x0.toFixed(1)}px ${y0.toFixed(1)}px,${x1.toFixed(1)}px ${y0.toFixed(1)}px,${x1.toFixed(1)}px ${(y1 - cc).toFixed(1)}px,${(x1 - cc).toFixed(1)}px ${y1.toFixed(1)}px,${x0.toFixed(1)}px ${y1.toFixed(1)}px)`;
+          }
+        }
+      });
+      // V1 pointer: 1px line (+ square dot) from the "+" to the card edge, drawn as the card opens
+      if (mode === 'v1' && linkPath && linkDot) {
+        if (best < 0) { linkPath.style.opacity = '0'; linkDot.style.opacity = '0'; bA?.style.setProperty('stroke-dasharray', '0 2'); bB?.style.setProperty('stroke-dasharray', '0 2'); }
+        else {
+          const p = panels[best], n = +p.dataset.step!, h = hots.find(x => +x.dataset.goto! === n)!;
+          const hr = h.getBoundingClientRect(), pr = p.getBoundingClientRect(), cr = sticky.getBoundingClientRect();
+          const x0 = hr.right - cr.left + 2, y0 = hr.top + hr.height / 2 - cr.top, x2 = pr.left - cr.left, y2 = pr.top - cr.top + 26;
+          // vertical leg must clear every hotspot label (never cross text)
+          let clear = x0 + 24;
+          hots.forEach(hh => [hh, ...Array.from(hh.querySelectorAll<HTMLElement>('*'))].forEach(el => { const r = el.getBoundingClientRect(); if (r.width && r.right - cr.left + 18 > clear) clear = r.right - cr.left + 18; }));
+          const x1 = Math.min(Math.max(clear, x0 + (x2 - x0) * .18), x2 - 14);
+          linkPath.setAttribute('d', `M${x0.toFixed(1)} ${y0.toFixed(1)}H${x1.toFixed(1)}V${y2.toFixed(1)}H${(x2 - 4).toFixed(1)}`);
+          const e = 1 - Math.pow(1 - bestK, 3);
+          linkPath.style.opacity = '1'; linkPath.style.strokeDashoffset = String((1 - clamp(e * 1.15)).toFixed(3));
+          linkDot.setAttribute('x', (x2 - 6).toFixed(1)); linkDot.setAttribute('y', (y2 - 3).toFixed(1));
+          linkDot.style.opacity = String(clamp((e - .8) / .2));
+          // card border: grows from the pointer point and wraps both ways round the card, meeting on the far side
+          if (bA && bB) {
+            const L = pr.left - cr.left, R = pr.right - cr.left, T = pr.top - cr.top, B = pr.bottom - cr.top, prox = smooth(clamp(1 - Math.abs(camT - n) / .5)), f = (.5 * prox).toFixed(4); // scroll-driven: 0 as the stage enters, 1 once the camera has landed on it
+            const ch = 24; bA.setAttribute('d', `M${L} ${y2}V${T}H${R}V${B - ch}L${R - ch} ${B}H${L}V${y2}`); bB.setAttribute('d', `M${L} ${y2}V${B}H${R - ch}L${R} ${B - ch}V${T}H${L}V${y2}`);
+            bA.style.strokeDasharray = bB.style.strokeDasharray = `${f} 2`;
+            const t = smooth(clamp((prox - .88) / .12)), col = `rgb(${(208 + 47 * t).toFixed(0)} ${(223 + 32 * t).toFixed(0)} ${(255 * t).toFixed(0)} / ${(1 - .78 * t).toFixed(2)})`; // accent while drawing → settles to the grey stroke when the ends meet
+            bA.style.stroke = bB.style.stroke = col;
+          }
+        }
+      }
+    }
+    if (frameEl && isDesktop()) {
+      if (best2 < 0) frameEl.style.opacity = '0';
+      else { const r = panels[best2].getBoundingClientRect(), cr = sticky.getBoundingClientRect(), q = smooth(clamp((smooth(bestK2) - .35) / .65)), O = 18 + 18 * q; // corners start tight on the card and fly outwards
+        frameEl.style.left = (r.left - cr.left - O).toFixed(1) + 'px'; frameEl.style.top = (r.top - cr.top - O).toFixed(1) + 'px'; frameEl.style.width = (r.width + O * 2).toFixed(1) + 'px'; frameEl.style.height = (r.height + O * 2).toFixed(1) + 'px';
+        frameEl.style.opacity = String(clamp(q * 2.2));
+        frameEl.style.setProperty('--arm', (4 + 12 * q).toFixed(1) + 'px'); // arms grow out of each corner
+        const t = smooth(clamp((q - .6) / .4)); frameEl.style.setProperty('--fc', `rgb(${(208 + 47 * t).toFixed(0)} ${(223 + 32 * t).toFixed(0)} ${(255 * t).toFixed(0)} / ${(1 - .4 * t).toFixed(2)})`); } // accent flash → settles to white
+    }
+    altEl.textContent = String(Math.round(300 * Math.min(camT, 4) / 4)).padStart(3, '0');
+    // atmosphere glow at the bottom fades out as we gain altitude
+    if (horizon) horizon.style.opacity = String(Math.max(0, 1 - camT / 2.2).toFixed(3));
+    vel += (Math.max(0, Math.abs(dy) - 2) - vel) * .12; // ignore the slow drift, react to real scrolling
+    drawStars(t, camT, vel);
+  };
+  setActive(0);
+  if (reduce) { drawStars(0, 0); }
+  requestAnimationFrame(loop);
+}
+
+document.querySelectorAll<HTMLElement>('[data-vehicle]').forEach(init);

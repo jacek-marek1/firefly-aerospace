@@ -1,0 +1,24 @@
+:root{
+  --background:#000;--foreground:#fff;
+  --foreground-secondary:rgb(255 255 255/.85);--foreground-tertiary:rgb(255 255 255/.55);
+  --muted:#141414;--muted-foreground:#9C9C9C;--card:#000;--popover:#141414;
+  --secondary:#262626;--surface-hover:#262626;
+  --primary:#D0DF00;--primary-hover:#F0FF1F;--primary-foreground:#000;
+  --border-faint:rgb(255 255 255/.12);--border:rgb(255 255 255/.22);--border-strong:rgb(255 255 255/.9);
+  --border-subtle:#3F3F3F;--input:#3F3F3F;--ring:#fff;--error:#F5332A;
+  --font-display:"Mona Sans Variable","Mona Sans",system-ui,sans-serif;
+  --font-sans:"Mona Sans Variable","Mona Sans",system-ui,sans-serif;
+  --font-body:"Inter Variable","Inter",system-ui,sans-serif;
+  --font-mono:"Mona Sans Mono","IBM Plex Mono",ui-monospace,monospace;
+  --display-stretch:125%;
+  --margin:20px;--content:1760px;
+}
+@media(min-width:1024px){:root{--margin:80px}}
+.fonts-wireframe{
+  --font-display:"Archivo Variable",system-ui,sans-serif;--font-sans:"Archivo Variable",system-ui,sans-serif;
+  --font-body:"Archivo Variable",system-ui,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,monospace;--display-stretch:100%;
+}
+[data-theme="on-accent"]{
+  --background:#D0DF00;--foreground:#000;--foreground-secondary:rgb(0 0 0/.85);--foreground-tertiary:rgb(0 0 0/.55);
+  --border-faint:rgb(0 0 0/.12);--border:rgb(0 0 0/.22);--border-strong:rgb(0 0 0/.9);
+}
