@@ -34,18 +34,19 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
             <i class="bp-len"><b class="bp-lbl"><em>A</em><span>31.7 m</span></b></i>
             <i class="bp-fair"><b class="bp-lbl"><em>B</em><span>5 m</span></b></i>
           </div>
-          <div class="bp-meta" role="group" aria-label="Dimensions">
-            <button type="button" class="bp-x" data-bp-close aria-label="Close dimensions"><Icon n="close" s={16}/></button>
-            <div class="bp-meta-h label l-sm">Blueprint · dimensions</div>
-            <div class="bp-meta-r"><em>A</em><span class="label l-sm">Overall length</span><b>31.7 m</b></div>
-            <div class="bp-meta-r"><em>B</em><span class="label l-sm">Fairing height</span><b>5 m</b></div>
-            <div class="bp-meta-r"><em>⌀</em><span class="label l-sm">Fairing diameter</span><b>2.2 m</b></div>
-          </div>
           {hot.map(([st,l,t])=>(<button data-goto={st} class="hot" style={`top:${t}%`} aria-label={`${l} — details`}><b class="hot-plus">+</b><span class="hot-tip">{l}</span></button>))}
         </div>
       </div>
 
       <div class="veh-peek label l-sm" aria-hidden="true">Drag to rotate · Scroll to climb · Select + for details</div>
+
+      <div class="bp-meta" role="group" aria-label="Dimensions">
+        <button type="button" class="bp-x" data-bp-close aria-label="Close dimensions"><Icon n="close" s={16}/></button>
+        <div class="bp-meta-h label l-sm">Blueprint · dimensions</div>
+        <div class="bp-meta-r"><em>A</em><span class="label l-sm">Overall length</span><b>31.7 m</b></div>
+        <div class="bp-meta-r"><em>B</em><span class="label l-sm">Fairing height</span><b>5 m</b></div>
+        <div class="bp-meta-r"><em>⌀</em><span class="label l-sm">Fairing diameter</span><b>2.2 m</b></div>
+      </div>
 
       <div class="veh-ui">
         <div class="veh-head wrap">
@@ -347,10 +348,10 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
   .bp-meta-r{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border-faint)}
   .bp-meta-r span{color:var(--muted-foreground);white-space:nowrap}
   .bp-meta-r b{font-family:var(--font-display);font-stretch:var(--display-stretch);font-weight:800;font-size:18px;letter-spacing:-.01em;text-transform:none}
-  @media(min-width:1280px){.bp-meta{display:block}.bp-lbl span{display:none}}
+  @media(min-width:1024px){.bp-meta{display:block}.bp-lbl span{display:none}}
   @media(max-width:1023px){
     .bp-lbl span{display:none}
-    .bp-meta{display:block;left:calc(100% + 64px);top:36%;width:152px;padding:10px 12px 2px}
+    .bp-meta{display:block;left:auto;right:12px;top:34%;width:152px;padding:10px 12px 2px;z-index:12}
     [data-view-mode="Cutaway"] .hot-tip{opacity:0;transition:opacity .3s}
     .bp-meta-r span{white-space:normal}
     .bp-len{left:-18px}.bp-fair{left:-36px}.bp-len .bp-lbl,.bp-fair .bp-lbl{left:-8px}
@@ -361,7 +362,9 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
 
   /* cutaway: everything else dims; the dimensions card is a blurred glass card with its own close button */
   .veh-left,.veh-right,.veh-head > div:first-child{transition:opacity .6s var(--ease)}
-  [data-view-mode="Cutaway"] .veh-left,[data-view-mode="Cutaway"] .veh-right,[data-view-mode="Cutaway"] .veh-head > div:first-child{opacity:.16}
+  [data-view-mode="Cutaway"] .veh-left,[data-view-mode="Cutaway"] .veh-head > div:first-child{opacity:.16}
+  [data-view-mode="Cutaway"] .veh-right{opacity:0;pointer-events:none}
+  .veh-right{transition:opacity .5s var(--ease)}
   [data-view-mode="Cutaway"] .hot{opacity:.4}
   .bp-meta{background:linear-gradient(180deg,rgb(0 0 0/.66),rgb(48 48 48/.36));backdrop-filter:blur(24px) saturate(1.1);-webkit-backdrop-filter:blur(24px) saturate(1.1);border:1px solid rgb(255 255 255/.22);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);padding:14px 16px 6px;z-index:8}
   [data-view-mode="Cutaway"] .bp-meta{pointer-events:auto}
@@ -369,7 +372,7 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
   .bp-x{position:absolute;top:6px;right:6px;width:30px;height:30px;display:grid;place-items:center;color:var(--foreground);cursor:pointer;transition:color .25s}.bp-x:hover{color:var(--primary)}
   .bp-meta-h{padding-right:30px}
   @media(min-width:1024px){
-    .bp-meta{left:calc(100% + 100px);top:34%;width:200px}
+    .bp-meta{width:232px;left:0;top:0;z-index:12} /* position is set from script: it takes the place of the right data column */
     .bp-meta-r{grid-template-columns:22px 1fr;grid-template-areas:"e l" "e v";gap:2px 10px;padding:10px 0}
     .bp-meta-r em{grid-area:e;align-self:start}.bp-meta-r span{grid-area:l}.bp-meta-r b{grid-area:v;font-size:20px}
   }

@@ -157,6 +157,7 @@ function init(sec: HTMLElement) {
   addEventListener('keydown', e => { if (e.key === 'Escape' && viewMode === 'Cutaway' && visible) { sec.querySelector<HTMLElement>('[data-view="Overview"]')?.click(); return; } if (e.key === 'Escape' && active > 0 && visible && !document.querySelector('.mega:not(.hidden)')) goStep(0); }); // Esc closes the open stage card
   // X on the dimensions card leaves Cutaway and returns to Overview
   sec.querySelectorAll<HTMLElement>('[data-bp-close]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); sec.querySelector<HTMLElement>('[data-view="Overview"]')?.click(); }));
+  const bpMeta = sec.querySelector<HTMLElement>('.bp-meta');
   const altEl = sec.querySelector<HTMLElement>('.veh-altv')!;
   let lastY = scrollY;
   const loop = (t: number) => {
@@ -242,6 +243,10 @@ function init(sec: HTMLElement) {
         frameEl.style.opacity = String(clamp(q * 2.2));
         frameEl.style.setProperty('--arm', (4 + 12 * q).toFixed(1) + 'px'); // arms grow out of each corner
         const t = smooth(clamp((q - .6) / .4)); frameEl.style.setProperty('--fc', `rgb(${(208 + 47 * t).toFixed(0)} ${(223 + 32 * t).toFixed(0)} ${(255 * t).toFixed(0)} / ${(1 - .4 * t).toFixed(2)})`); } // accent flash → settles to white
+    }
+    if (bpMeta) { // Cutaway: the dimensions card takes the place of the right data column (no overlap with any values)
+      if (isDesktop() && viewMode === 'Cutaway') { const rr = rightCol.getBoundingClientRect(), cr = sticky.getBoundingClientRect(); bpMeta.style.left = (rr.right - cr.left - bpMeta.offsetWidth).toFixed(1) + 'px'; bpMeta.style.top = (rr.top - cr.top).toFixed(1) + 'px'; }
+      else { bpMeta.style.left = ''; bpMeta.style.top = ''; }
     }
     altEl.textContent = String(Math.round(300 * Math.min(camT, 4) / 4)).padStart(3, '0');
     // atmosphere glow at the bottom fades out as we gain altitude
