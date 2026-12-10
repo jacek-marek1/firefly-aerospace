@@ -99,7 +99,7 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
   <div class="veh-specs wrap">
     {[...left,...right].map(([h,rows],gi)=>(
       <details class="acc" open={gi===0}>
-        <summary class="acc-s label l-sm"><span>{h}</span><span class="acc-i"><Icon n="add" s={18}/><Icon n="remove" s={18}/></span></summary>
+        <summary class="acc-s label l-sm"><span>{h}</span><span class="acc-i" aria-hidden="true"><i></i><i></i></span></summary>
         <div class="pb-3">{rows.map(([k,v,sub])=>(<div class="srow border-b border-border-faint"><span class="label l-md text-white/55">{k}</span><span class="text-right"><b class="display sval">{v}</b>{sub&&<small class="block label l-xs text-white/55 mt-1">{sub}</small>}</span></div>))}</div>
       </details>))}
   </div>
@@ -279,7 +279,17 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
   .acc-s{display:flex;justify-content:space-between;align-items:center;height:48px;cursor:pointer;list-style:none;color:var(--muted-foreground)}
   .acc-s::-webkit-details-marker{display:none}
   .acc[open] .acc-s{color:var(--primary)}
-  .acc[open] .acc-i>:first-child,.acc:not([open]) .acc-i>:last-child{display:none}
+  /* + morphs into − : the vertical bar turns and collapses, the horizontal one stays */
+  .acc-i{position:relative;width:14px;height:14px;flex:none}
+  .acc-i i{position:absolute;left:0;right:0;top:50%;height:1.5px;margin-top:-.75px;background:currentColor;transition:transform .4s var(--ease-out)}
+  .acc-i i:last-child{transform:rotate(90deg)}
+  .acc[open] .acc-i i:last-child{transform:rotate(180deg) scaleX(0)}
+  .acc[open] .acc-i i:first-child{transform:rotate(180deg)}
+  .acc-s{transition:color .3s var(--ease-out)}
+  /* smooth open/close of the content (Chromium/Safari TP; elsewhere it just snaps) */
+  .acc{interpolate-size:allow-keywords}
+  .acc::details-content{block-size:0;overflow:hidden;transition:block-size .45s var(--ease-out),content-visibility .45s allow-discrete}
+  .acc[open]::details-content{block-size:auto}
   @media(max-width:1023px){
     .veh-track{height:420vh}
     .veh-sticky{position:sticky;top:0;height:100svh;padding:72px 0 0;overflow:hidden}
