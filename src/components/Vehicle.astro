@@ -38,7 +38,7 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
         </div>
       </div>
 
-      <div class="veh-peek label l-sm" aria-hidden="true">Drag to rotate · Scroll to climb · Select + for details</div>
+      <div class="veh-peek label l-sm" aria-hidden="true">Drag to rotate · <span class="peek-x">Scroll to climb · </span>Select + for details</div>
 
       <div class="bp-meta" role="group" aria-label="Dimensions">
         <button type="button" class="bp-x" data-bp-close aria-label="Close dimensions"><Icon n="close" s={16}/></button>
@@ -293,7 +293,7 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
     .veh-head h2{font-size:28px}
     .veh-head .eyebrow{display:none}
     .veh-head>div.border{align-self:stretch;width:100%;display:flex}
-    .veh-head .seg{flex:1 1 0;text-align:center;padding:10px 6px;white-space:nowrap}
+    .veh-head .seg{flex:1 1 0;text-align:center;padding:0 6px;min-height:39px;white-space:nowrap}
     .veh-bar{order:2}
     .veh-stage{order:3;flex:1 1 0;min-height:0;height:auto;margin:8px auto 56px}
     .veh-stage{translate:-62px 0}
@@ -302,7 +302,7 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
     .veh-cols{position:static;display:block;height:0;margin:0;gap:0}
     .veh-left,.veh-panel[data-step="0"],.veh-gap{display:none}
     .veh-specs{display:block;padding-block:56px 0}
-    .veh-peek{bottom:22px}
+    .veh-peek{bottom:22px}.peek-x{display:none}
     [data-open="1"] .veh-peek{opacity:0}
     /* bottom sheet (V1 panel + V2 card) */
     .veh-panel:not([data-step="0"]),.veh-card{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;max-height:38svh;overflow:auto;z-index:20;
@@ -427,7 +427,7 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
     .bp-x{width:36px;height:36px;top:8px;right:8px}
   }
   @media(max-width:1023px){
-    .bp-meta{width:190px;top:50%;translate:0 -50%;padding:12px 14px 4px}
+    .bp-meta{width:190px;top:50%;translate:0 -50%;padding:12px 14px 4px;right:var(--margin)}
     .bp-meta-h{font-size:11px}
     .bp-meta-r{grid-template-columns:22px 1fr}
     .bp-meta-r em{min-width:20px;height:20px;font-size:11px}
