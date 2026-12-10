@@ -1,9 +1,9 @@
 ---
 import Eyebrow from './Eyebrow.astro';
-const { title, img, flip=false, eyebrow } = Astro.props;
+const { title, img, flip=false, eyebrow, roomy=false } = Astro.props;
 ---
 <section class="wrap py-16 lg:py-[120px]">
-  <div class:list={['grid lg:grid-cols-2 gap-10 lg:gap-20 items-center']}>
+  <div class:list={['grid lg:grid-cols-2 items-center',roomy?'gap-14 lg:gap-[160px]':'gap-10 lg:gap-20']}>
     <div class:list={['relative aspect-[4/3] lg:aspect-[1/1] brackets',flip&&'lg:order-2']}><img src={img} alt="" decoding="async" class="absolute inset-0 w-full h-full object-cover"></div>
     <div class="grid gap-6 max-w-[640px]">
       {eyebrow&&<Eyebrow>{eyebrow}</Eyebrow>}
