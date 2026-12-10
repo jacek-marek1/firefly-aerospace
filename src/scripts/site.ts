@@ -195,3 +195,12 @@ document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(c=>{
   const all=()=>{measure();run()};
   addEventListener('resize',all);addEventListener('load',all);all();requestAnimationFrame(loop);
 })();
+
+// ---- mobile spec accordion: one open at a time ----
+(()=>{
+  const mq=matchMedia('(max-width: 1023px)');
+  document.querySelectorAll<HTMLElement>('.veh-specs').forEach(box=>{
+    const all=[...box.querySelectorAll<HTMLDetailsElement>('details.acc')];
+    all.forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&mq.matches)all.forEach(o=>{if(o!==d)o.open=false})}));
+  });
+})();
