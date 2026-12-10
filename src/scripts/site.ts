@@ -46,33 +46,7 @@ document.querySelectorAll<HTMLFormElement>('[data-newsletter]').forEach(f=>f.add
   document.addEventListener('click',e=>{const a=(e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
     const h=a?.getAttribute('href');if(a&&h&&h.length>1&&document.querySelector(h)){e.preventDefault();lenis.scrollTo(h,{offset:-90,duration:1.4})}});
 
-  const tag=(sel:string,kind='',stagger=0,root:ParentNode=document)=>root.querySelectorAll<HTMLElement>(sel).forEach((el,i)=>{
-    if(el.hasAttribute('data-reveal'))return;el.setAttribute('data-reveal',kind);if(stagger)el.style.setProperty('--d',`${i*stagger}ms`)});
-  // sections
-  document.querySelectorAll('main > section:not(:first-of-type)').forEach(sec=>{
-    sec.querySelectorAll<HTMLElement>('.eyebrow, h2, h3:not(.h-sm), .body-md, .body-lg, .btn, [class*="aspect-"]').forEach((el,i)=>{
-      if(el.closest('[data-reveal]')||el.closest('.btn'))return;
-      const isImg=el.className.includes('aspect-');
-      el.setAttribute('data-reveal',isImg?'img':'');el.style.setProperty('--d',`${isImg?0:Math.min(i,5)*90}ms`)});
-  });
-  // grids & rows: stagger children
-  document.querySelectorAll('main .grid.border-t, [data-theme="on-accent"] .border-t, main section .md\\:grid-cols-3').forEach(g=>
-    Array.from(g.children).forEach((c,i)=>{const el=c as HTMLElement;if(el.hasAttribute('data-reveal'))return;el.setAttribute('data-reveal','');el.style.setProperty('--d',`${i*110}ms`)}));
-  // vehicle stat rows
-  document.querySelectorAll<HTMLElement>('[data-vehicle] .border-b').forEach((r,i)=>{r.setAttribute('data-reveal','');r.style.setProperty('--d',`${(i%6)*70}ms`)});
-  // footer
-  document.querySelectorAll<HTMLElement>('footer h2, footer form, footer h5, footer ul').forEach((el,i)=>{el.setAttribute('data-reveal','');el.style.setProperty('--d',`${Math.min(i,8)*70}ms`)});
-
-  // clipped elements (img/line) can't be observed directly -> observe their parent and map back
-  const map=new Map<Element,HTMLElement[]>();
-  // start the image reveal only once the photo is decoded (no pop-in / half-painted frames)
-  const show=(t:HTMLElement)=>{const im=t.getAttribute('data-reveal')==='img'?t.querySelector('img'):null;
-    if(!im){t.classList.add('in');return}
-    Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(()=>t.classList.add('in')))};
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){(map.get(e.target)||[]).forEach(show);io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
-  document.querySelectorAll<HTMLElement>('[data-reveal]').forEach(el=>{
-    const k=el.getAttribute('data-reveal');const t=(k==='img'||k==='line')?el.parentElement!:el;
-    if(!map.has(t)){map.set(t,[]);io.observe(t)}map.get(t)!.push(el)});
+  // scroll fade-ins removed: sections below the hero are static
 
   // parallax (as on Version B): photo sits at scale 1.14 and drifts +-6% of its height with scroll
   const par=[...document.querySelectorAll<HTMLImageElement>('main > section:first-of-type > img, #cta > img, main > section:not(#vehicle) .brackets > img, .mcard-img')];
@@ -188,8 +162,7 @@ document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(c=>{
 (()=>{
   const panels=[...document.querySelectorAll<HTMLElement>('[data-fpanel]')];if(!panels.length)return;
   const desk=()=>matchMedia('(min-width:1024px)').matches,sm=(t:number)=>t*t*(3-2*t),cl=(v:number)=>Math.max(0,Math.min(1,v));
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.3});
-  panels.forEach(el=>io.observe(el));
+  panels.forEach(el=>el.classList.add('in')); // static: no fade-in
   const geo=new Map<HTMLElement,{l:number,r:number}>();
   const measure=()=>panels.forEach(el=>{
     const w=el.querySelector<HTMLElement>('.fp-in')!,cs=getComputedStyle(w),r=w.getBoundingClientRect(),L=r.left+parseFloat(cs.paddingLeft),R=r.right-parseFloat(cs.paddingRight),gap=80,col=(R-L-gap)/2,vw=document.documentElement.clientWidth;
