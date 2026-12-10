@@ -113,6 +113,7 @@ h1,h2,h3,h4,.display,.h-lg,.h-sm,.t-sm{text-transform:uppercase}
 
 /* corner brackets (frame + focus) */
 .brackets{position:relative}
+.brackets:has(>img){overflow:hidden} /* parallax photo is scaled up: keep it inside its frame */
 .brackets::after,.focus-brackets:focus-visible::after{content:"";position:absolute;inset:-5px;pointer-events:none;--c:var(--ring);
   background:
   linear-gradient(var(--c),var(--c)) top left/8px 1px,linear-gradient(var(--c),var(--c)) top left/1px 8px,
