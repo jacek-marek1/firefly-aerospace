@@ -334,6 +334,13 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
     .veh-frame{display:none}
     .veh-card{clip-path:none}.veh-card::after{display:none}
     .veh-sheet-x{display:grid;place-items:center;position:absolute;top:14px;right:var(--margin);width:32px;height:32px;border:1px solid var(--border-strong);background:#000;color:#fff;z-index:2}
+    /* sheet header: Prev/Next top-left, X top-right; the "03 / 04" counter sits left of the heading */
+    .veh-panel:not([data-step="0"]),.veh-card-in{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px}
+    .veh-panel:not([data-step="0"])>*,.veh-card-in>*{grid-column:1/-1}
+    .veh-nav{display:contents;padding-right:0}
+    .veh-nav-b{grid-column:1/-1;grid-row:1;justify-self:start;margin-bottom:12px}
+    .veh-nav>span:first-child{grid-column:1;grid-row:2;margin:0}
+    .veh-panel:not([data-step="0"]) h3,.veh-card-t{grid-column:2;grid-row:2}
   }
 
   /* V2 desktop: stage info is a caption bar along the bottom of the scene, not a card next to the rocket */
