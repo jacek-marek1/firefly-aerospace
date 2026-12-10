@@ -11,20 +11,26 @@ document.addEventListener('click',e=>{if(!(e.target as HTMLElement).closest('.me
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 const hdr=document.getElementById('site-header');
 const solid=()=>hdr?.classList.toggle('is-solid',scrollY>24);solid();addEventListener('scroll',solid,{passive:true});
-// mobile menu: hamburger -> full-height glass sheet, one section open at a time
+// mobile menu: hamburger -> glass sheet with drill-down panels (Launch / Spacecraft / AI Solutions / Company)
 (()=>{
   const btn=document.querySelector<HTMLButtonElement>('.burger'),mm=document.getElementById('mobile-menu');if(!btn||!mm)return;
+  const root=document.getElementById('mmp-root')!,subs=[...mm.querySelectorAll<HTMLElement>('.mm-p:not(.mm-p--root)')];
+  const show=(key:string|null)=>{
+    if(key)mm.dataset.panel=key;else delete mm.dataset.panel;
+    root.toggleAttribute('inert',!!key);subs.forEach(p=>p.toggleAttribute('inert',p.id!=='mmp-'+key));
+    if(key)subs.find(p=>p.id==='mmp-'+key)?.scrollTo(0,0)};
   const set=(on:boolean)=>{
     if(on){const h=hdr?.getBoundingClientRect().bottom??72;mm.style.setProperty('--mm-top',Math.max(0,h)+'px')}
     mm.classList.toggle('is-open',on);mm.toggleAttribute('inert',!on);mm.setAttribute('aria-hidden',String(!on));
     btn.setAttribute('aria-expanded',String(on));document.documentElement.classList.toggle('mm-open',on);
     const l=(window as any).__lenis;on?l?.stop():l?.start();
-    if(!on)mm.querySelectorAll<HTMLDetailsElement>('details').forEach(d=>d.open=false)};
+    if(!on)setTimeout(()=>{if(!mm.classList.contains('is-open'))show(null)},560)};
   btn.addEventListener('click',()=>set(!mm.classList.contains('is-open')));
-  mm.addEventListener('click',e=>{if((e.target as HTMLElement).closest('a'))set(false)});
-  const acc=[...mm.querySelectorAll<HTMLDetailsElement>('details')];
-  acc.forEach(d=>d.addEventListener('toggle',()=>{if(d.open)acc.forEach(o=>{if(o!==d)o.open=false})}));
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&mm.classList.contains('is-open'))set(false)});
+  mm.addEventListener('click',e=>{const t=e.target as HTMLElement;
+    const o=t.closest<HTMLElement>('[data-mm-open]');if(o){show(o.dataset.mmOpen!);return}
+    if(t.closest('[data-mm-back]')){show(null);return}
+    if(t.closest('a'))set(false)});
+  addEventListener('keydown',e=>{if(e.key!=='Escape'||!mm.classList.contains('is-open'))return;mm.dataset.panel?show(null):set(false)});
   matchMedia('(min-width: 1024px)').addEventListener('change',e=>{if(e.matches)set(false)});
 })();
 // newsletter

@@ -1,9 +1,9 @@
-export type NavLink = { grp?: string; to?: string; url?: string; t?: string; d?: string };
+export type NavLink = { img?: string; grp?: string; to?: string; url?: string; t?: string; d?: string };
 export type NavItem = { key: string; label: string; side: 'left' | 'right'; intro?: string; img?: string; links?: NavLink[]; to?: string; url?: string };
 export const NAV: NavItem[] = [
   { key: 'launch', label: 'Launch', side: 'left', intro: 'Responsive launch services with small to medium-lift rockets', img: '/photos/mega-menu-launch-840x520.jpg', links: [
-    { grp: 'Vehicles' }, { to: 'alpha', t: 'Alpha', d: '1,030 kg to LEO · flight-proven' }, { to: 'eclipse', t: 'Eclipse', d: '16,300 kg to LEO · reusable' },
-    { grp: 'Services' }, { to: 'responsive-space', t: 'Responsive Space', d: 'Launch with 24-hour notice' }] },
+    { grp: 'Vehicles' }, { to: 'alpha', t: 'Alpha', d: '1,030 kg to LEO · flight-proven' }, { to: 'eclipse', img: '/photos/mega-menu-launch-2.jpg', t: 'Eclipse', d: '16,300 kg to LEO · reusable' },
+    { grp: 'Services' }, { to: 'responsive-space', img: '/photos/misc-809651bf.png', t: 'Responsive Space', d: 'Launch with 24-hour notice' }] },
   { key: 'spacecraft', label: 'Spacecraft', side: 'left', intro: 'Landers & orbital vehicles with services from LEO to the Moon and beyond', img: '/photos/mega-menu-spacecraft-840x520.jpg', links: [
     { grp: 'Vehicles' }, { to: 'blue-ghost', t: 'Blue Ghost', d: 'Lunar delivery & operations' }, { to: 'elytra', t: 'Elytra', d: 'In-space services & maneuverability' }] },
   { key: 'ai', label: 'AI Solutions', side: 'left', intro: 'AI-powered software and data processing capabilities', img: '/photos/mega-menu-ai-solutions-840x520.png', links: [

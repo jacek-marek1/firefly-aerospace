@@ -4,6 +4,8 @@ import Button from './Button.astro';
 import { NAV, href } from '../data/nav';
 const L = NAV.filter(n=>n.side==='left'), R = NAV.filter(n=>n.side==='right'&&n.key!=='investors');
 const mega = NAV.filter(n=>n.links);
+const small = NAV.filter(n=>n.key==='careers'||n.key==='investors');
+const big = NAV.filter(n=>!small.includes(n));
 ---
 
 <header id="site-header" class="sticky top-0 z-50">
@@ -36,23 +38,35 @@ const mega = NAV.filter(n=>n.links);
 </header>
 
 <div id="mobile-menu" class="mm lg:hidden" aria-hidden="true" inert>
-  <div class="mm-in wrap">
-    <nav aria-label="Mobile">
-      {NAV.map((n,i)=> n.links ? (
-        <details class="mm-acc" style={`--i:${i}`}>
-          <summary class="mm-s"><span class="display h-lg">{n.label}</span><span class="acc-i" aria-hidden="true"><i></i><i></i></span></summary>
-          <div class="mm-body"><div>
-            <p class="body-xs text-white/55 mm-intro">{n.intro}</p>
-            {n.links.map(l=> l.grp ? <div class="label l-sm text-white/55 mm-grp">{l.grp}</div> :
-              <a href={href(l)} class="mm-link"><b class="mm-t">{l.t}{l.url&&<Icon n="arrow_outward" s={16}/>}</b><span class="label l-sm text-white/55">{l.d}</span></a>)}
-          </div></div>
-        </details>
-      ) : (
-        <a href={href(n)} class="mm-row" style={`--i:${i}`}><span class="display h-lg">{n.label}</span>{n.url?<Icon n="arrow_outward" s={20}/>:<Icon n="arrow_forward" s={20}/>}</a>
-      ))}
-    </nav>
-    <div class="mm-cta" style={`--i:${NAV.length}`}><Button size="lg" class="w-full">Contact us</Button></div>
+  <div class="mm-panels">
+    <section class="mm-p mm-p--root" id="mmp-root">
+      <nav aria-label="Mobile" class="mm-root">
+        {big.map((n,i)=> n.links ? (
+          <button type="button" class="mm-row" data-mm-open={n.key} style={`--i:${i}`}><span class="display mm-h">{n.label}</span><Icon n="chevron_right" s={24}/></button>
+        ) : (
+          <a href={href(n)} class="mm-row" style={`--i:${i}`}><span class="display mm-h">{n.label}</span></a>
+        ))}
+        <div class="mm-mini" style={`--i:${big.length}`}>
+          {small.map(n=><a href={href(n)} class="label l-lg inline-flex items-center gap-2">{n.label}{n.url&&<Icon n="arrow_outward" s={16}/>}</a>)}
+        </div>
+      </nav>
+    </section>
+    {mega.map(n=>(
+    <section class="mm-p" id={`mmp-${n.key}`} inert>
+      <button type="button" class="mm-back label l-lg" data-mm-back><Icon n="chevron_left" s={24}/>Back</button>
+      <div class="mm-sub">
+        <h2 class="display mm-title"><i class="mm-slash" aria-hidden="true"></i>{n.label}</h2>
+        <p class="body-md text-white/85 mm-intro">{n.intro}</p>
+        {n.links!.map((l,i)=> l.grp ? <div class="label l-lg text-white/55 mm-grp">{l.grp}</div> :
+          <a href={href(l)} class="mm-link">
+            <span class="mm-th"><img src={l.img ?? n.img} alt="" loading="lazy" decoding="async" style={`object-position:${(i*37)%100}% 50%`}></span>
+            <span class="mm-tx"><b class="mm-t">{l.t}{l.url&&<Icon n="arrow_outward" s={16}/>}</b><span class="mm-d">{l.d}</span></span>
+            <Icon n="chevron_right" s={24}/>
+          </a>)}
+      </div>
+    </section>))}
   </div>
+  <div class="mm-cta"><Button size="lg" class="w-full">Contact us</Button></div>
 </div>
 <style>
   @media(max-width:1023px){#site-header{margin-bottom:0!important;background:#000!important;border-bottom-color:var(--border)!important}}
@@ -67,35 +81,46 @@ const mega = NAV.filter(n=>n.links);
   .nav-link.is-open :global(.material-symbols-outlined){transform:rotate(180deg)}
   .nav-link.is-active::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--primary)}
   .mega-item:hover{background:var(--surface-hover)}
-  /* ---------- mobile mega menu (hamburger) ---------- */
+  /* ---------- mobile mega menu (hamburger): drill-down panels, as on Version B ---------- */
   .burger{position:relative;width:32px;height:32px;margin-right:-4px}
   .burger i{position:absolute;left:6px;right:6px;height:1.5px;background:#fff;transition:transform .4s var(--ease-out),top .4s var(--ease-out)}
   .burger i:first-child{top:12px}.burger i:last-child{top:19px}
   .burger[aria-expanded="true"] i:first-child{top:15.5px;transform:rotate(45deg)}
   .burger[aria-expanded="true"] i:last-child{top:15.5px;transform:rotate(-45deg)}
-  .mm{position:fixed;left:0;right:0;bottom:0;top:var(--mm-top,72px);z-index:40;overflow-y:auto;overscroll-behavior:contain;
-    background:rgb(0 0 0/.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border);
+  .mm{position:fixed;left:0;right:0;bottom:0;top:var(--mm-top,72px);z-index:40;overflow:hidden;
+    background:#000;border-top:1px solid var(--border);
     clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .55s var(--ease-out),visibility 0s .55s}
   .mm.is-open{clip-path:inset(0);visibility:visible;transition:clip-path .55s var(--ease-out),visibility 0s}
-  .mm-in{padding-block:8px 32px}
-  .mm nav>*{opacity:0;translate:0 14px;transition:opacity .35s var(--ease-out),translate .5s var(--ease-out);transition-delay:0s}
-  .mm.is-open nav>*,.mm.is-open .mm-cta{opacity:1;translate:0 0;transition-delay:calc(.12s + var(--i,0)*45ms)}
-  .mm-cta{opacity:0;translate:0 14px;transition:opacity .35s var(--ease-out),translate .5s var(--ease-out);padding-top:28px}
-  .mm-acc,.mm-row{display:block;border-bottom:1px solid var(--border-faint)}
-  .mm-s,.mm-row{display:flex;justify-content:space-between;align-items:center;min-height:64px;cursor:pointer;list-style:none;color:var(--foreground);transition:color .25s}
-  .mm-s::-webkit-details-marker{display:none}
-  .mm-s .h-lg,.mm-row .h-lg{font-size:22px}
-  .mm-acc[open] .mm-s,.mm-row:hover,.mm-row:focus-visible{color:var(--primary)}
-  .mm-row :global(.material-symbols-outlined){opacity:.7}
-  .mm-acc{interpolate-size:allow-keywords}
-  .mm-acc::details-content{block-size:0;overflow:hidden;transition:block-size .45s var(--ease-out),content-visibility .45s allow-discrete}
-  .mm-acc[open]::details-content{block-size:auto}
-  .mm-intro{padding-bottom:8px}
-  .mm-grp{padding-block:16px 4px}
-  .mm-link{display:grid;gap:2px;padding-block:14px;border-top:1px solid var(--border-faint);min-height:44px}
+  .mm-panels{position:absolute;inset:0}
+  .mm-p{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:128px;
+    transform:translateX(100%);visibility:hidden;transition:transform .5s var(--ease-out),opacity .4s var(--ease-out),visibility 0s .5s}
+  .mm-p--root{transform:none;visibility:visible;transition:transform .5s var(--ease-out),opacity .4s var(--ease-out)}
+  .mm[data-panel] .mm-p--root{transform:translateX(-22%);opacity:0;visibility:hidden;transition:transform .5s var(--ease-out),opacity .4s var(--ease-out),visibility 0s .5s}
+  .mm[data-panel="launch"] #mmp-launch,.mm[data-panel="spacecraft"] #mmp-spacecraft,.mm[data-panel="ai"] #mmp-ai,.mm[data-panel="company"] #mmp-company{transform:none;visibility:visible;transition:transform .5s var(--ease-out),opacity .4s,visibility 0s}
+  .mm-root{padding-inline:var(--margin)}
+  .mm-root>*{opacity:0;translate:0 14px;transition:opacity .35s var(--ease-out),translate .5s var(--ease-out)}
+  .mm.is-open .mm-root>*{opacity:1;translate:0 0;transition-delay:calc(.12s + var(--i,0)*45ms)}
+  .mm-row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:69px;border-bottom:1px solid var(--border);text-align:left;color:var(--foreground);transition:color .25s}
+  .mm-row:hover,.mm-row:focus-visible{color:var(--primary)}
+  .mm-h{font-size:28px;line-height:1;text-transform:uppercase}
+  .mm-mini{display:flex;gap:32px;padding-block:28px}
+  .mm-mini a{transition:color .25s}.mm-mini a:hover{color:var(--primary)}
+  .mm-back{display:flex;align-items:center;gap:12px;width:100%;height:53px;padding-inline:var(--margin);border-bottom:1px solid var(--border);color:#fff;text-transform:uppercase}
+  .mm-sub{padding:40px var(--margin) 0}
+  .mm-title{display:flex;align-items:center;gap:16px;font-size:32px;line-height:1;text-transform:uppercase}
+  .mm-slash{display:block;width:14px;height:20px;background:var(--primary);transform:skewX(-18deg);flex:none}
+  .mm-intro{margin-top:20px}
+  .mm-grp{padding-block:40px 20px;text-transform:uppercase}
+  .mm-intro+.mm-link{margin-top:32px}
+  .mm-link{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:16px;align-items:center;padding-block:16px;border-bottom:1px solid var(--border);color:var(--foreground)}
+  .mm-link:first-of-type{border-top:0}
+  .mm-th{display:block;width:112px;height:72px;overflow:hidden;background:var(--muted)}
+  .mm-th img{width:100%;height:100%;object-fit:cover;transition:scale .6s var(--ease-out)}
+  .mm-link:hover .mm-th img{scale:1.08}
+  .mm-t{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-display);font-stretch:var(--display-stretch);font-weight:700;font-size:20px;line-height:1.2;text-transform:none;transition:color .25s}
+  .mm-d{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:var(--muted-foreground)}
   .mm-link:hover .mm-t,.mm-link:focus-visible .mm-t{color:var(--primary)}
-  .mm-t{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-display);font-stretch:var(--display-stretch);font-weight:700;font-size:16px;text-transform:uppercase;transition:color .25s}
-  .mm-body>div{padding-bottom:16px}
-  @media(prefers-reduced-motion:reduce){.mm,.mm nav>*,.mm-cta{transition-duration:.01s!important}}
-
+  .mm-cta{position:absolute;left:0;right:0;bottom:0;padding:16px var(--margin) 32px;background:linear-gradient(to top,#000 70%,transparent);pointer-events:none}
+  .mm-cta :global(.btn-w){display:block;pointer-events:auto}
+  @media(prefers-reduced-motion:reduce){.mm,.mm-p,.mm-root>*{transition-duration:.01s!important}}
 </style>
