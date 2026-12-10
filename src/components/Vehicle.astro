@@ -151,13 +151,7 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
   .veh-link path{fill:none;stroke:var(--primary);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
   .veh-link rect{fill:var(--primary);opacity:0}
   .veh-frame{position:absolute;z-index:8;pointer-events:none;opacity:0;left:0;top:0;width:0;height:0}
-  .veh-frame::after{inset:12px;--c:var(--fc,var(--foreground-secondary));
-    /* 3 corner brackets + a diagonal bracket parallel to the card's chamfered bottom-right corner */
-    background-image:linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(to top left,transparent calc(50% - .5px),var(--c) calc(50% - .5px),var(--c) calc(50% + .5px),transparent calc(50% + .5px));
-    background-position:top left,top left,top right,top right,bottom left,bottom left,bottom right;
-    background-size:var(--arm,14px) 1px,1px var(--arm,14px),var(--arm,14px) 1px,1px var(--arm,14px),var(--arm,14px) 1px,1px var(--arm,14px),var(--arm,14px) var(--arm,14px)}
-  .veh-card{clip-path:polygon(0 0,100% 0,100% calc(100% - var(--ch,24px)),calc(100% - var(--ch,24px)) 100%,0 100%)}
-  .veh-card::after{content:"";position:absolute;right:0;bottom:0;width:var(--ch,24px);height:var(--ch,24px);pointer-events:none;background:linear-gradient(to top left,transparent calc(50% - .5px),rgb(255 255 255/.22) calc(50% - .5px),rgb(255 255 255/.22) calc(50% + .5px),transparent calc(50% + .5px))}
+  .veh-frame::after{inset:12px;--c:var(--fc,var(--foreground-secondary));background-size:var(--arm,14px) 1px,1px var(--arm,14px),var(--arm,14px) 1px,1px var(--arm,14px),var(--arm,14px) 1px,1px var(--arm,14px),var(--arm,14px) 1px,1px var(--arm,14px)}
   .veh-link path.vb{stroke:rgb(255 255 255/.22);stroke-dashoffset:0;stroke-dasharray:0 2;opacity:1}
   @media(min-width:1024px){[data-mode="v1"] .veh-panel:not([data-step="0"]){border-color:transparent}}
   [data-mode="v2"][data-open="1"] .hot:not(.is-active){opacity:.25;transition:opacity .4s}
