@@ -18,35 +18,6 @@ html.lenis,html.lenis body{height:auto}
   .js [data-reveal],.js [data-reveal] img{opacity:1!important;transform:none!important;clip-path:none!important;transition:none!important}
 }
 
-/* ---- preloader ---- */
-#preloader{display:none;position:fixed;inset:0;z-index:200;background:#000;color:#fff;
-  transition:opacity .9s cubic-bezier(.4,0,.2,1),visibility 0s .9s}
-.js #preloader{display:grid}
-#preloader.done{opacity:0;visibility:hidden;pointer-events:none}
-
-.pl-box{width:min(420px,calc(100vw - 2*var(--margin)));align-self:center;justify-self:center}
-.pl-track{height:2px;background:var(--border);position:relative;overflow:hidden}
-.pl-track i{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(0)}
-#preloader.done .pl-box{opacity:0;transition:opacity .3s}
-/* ---- hero entrance (runs after preloader) ---- */
-.js [data-hero]{opacity:0;transform:translateY(28px);filter:blur(8px);
-  transition:opacity 1s var(--ease),transform 1.1s var(--ease),filter 1s var(--ease);transition-delay:var(--d,0ms);will-change:opacity,transform,filter}
-.js.hero-go [data-hero]{opacity:1;transform:none;filter:none}
-.js [data-hero="fade"]{transform:none;filter:none}
-.js [data-hero="img"]{opacity:1;transform:none;filter:brightness(.15);scale:1.3;transition:scale 2.4s var(--ease),filter 1.6s cubic-bezier(.4,0,.2,1)}
-.js.hero-go [data-hero="img"]{scale:1.15;filter:none}
-.js [data-hero="h1"]{transform:translateY(60px);filter:blur(14px);transition-duration:1.2s,1.3s,1.2s}
-@media(prefers-reduced-motion:reduce){#preloader{display:none!important}.js [data-hero]{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}}
-/* preloader: corner brackets framing the centered content */
-.pl-box{position:relative}
-.pl-box::after{content:"";position:absolute;inset:-48px -40px;pointer-events:none;--c:var(--foreground-secondary);
-  background:
-  linear-gradient(var(--c),var(--c)) top left/14px 1px,linear-gradient(var(--c),var(--c)) top left/1px 14px,
-  linear-gradient(var(--c),var(--c)) top right/14px 1px,linear-gradient(var(--c),var(--c)) top right/1px 14px,
-  linear-gradient(var(--c),var(--c)) bottom left/14px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 14px,
-  linear-gradient(var(--c),var(--c)) bottom right/14px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 14px;
-  background-repeat:no-repeat}
-@media(max-width:520px){.pl-box::after{inset:-40px -12px}}
 
 /* Keep exploring: outer corner brackets on hover + dim the non-hovered cards */
 .xcard>div{transition:filter .6s var(--ease)}
@@ -102,8 +73,8 @@ html.embed .ver-toggle,html.embed .mob-frame{display:none}
 .ver-toggle button{background:#3a3a3a;color:#999;border-color:#555;opacity:1}
 .ver-toggle button:hover{background:#4a4a4a;color:#ddd}
 .ver-toggle button[aria-pressed="true"]{background:#fff;color:#111;border-color:#fff}
-.mcard-img{scale:1.14;transition:scale 1.2s var(--ease),filter .6s}
-.mcard:hover .mcard-img{scale:1.19}
+.mcard-img{scale:1.2;transition:scale 1.2s var(--ease),filter .6s}
+.mcard:hover .mcard-img{scale:1.25}
 .mcard{transition:border-color .4s}.mcard:hover{border-color:var(--primary)}
 
 .car-track{scrollbar-width:none;scroll-behavior:smooth}.car-track::-webkit-scrollbar{display:none}

@@ -40,61 +40,20 @@ document.querySelectorAll<HTMLFormElement>('[data-newsletter]').forEach(f=>f.add
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduce)return;
   const lenis=new Lenis({lerp:.1,wheelMultiplier:.9});(window as any).__lenis=lenis;
-  if(document.getElementById('preloader')?.isConnected&&!document.documentElement.classList.contains('hero-go'))lenis.stop();
-  addEventListener('intro:done',()=>lenis.start());
   const raf=(t:number)=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);
   document.addEventListener('click',e=>{const a=(e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
     const h=a?.getAttribute('href');if(a&&h&&h.length>1&&document.querySelector(h)){e.preventDefault();lenis.scrollTo(h,{offset:-90,duration:1.4})}});
 
   // scroll fade-ins removed: sections below the hero are static
 
-  // parallax (as on Version B): photo sits at scale 1.14 and drifts +-6% of its height with scroll
+  // parallax (as on Version B): photo sits at scale 1.2 and drifts +-9% of its height with scroll
   const par=[...document.querySelectorAll<HTMLImageElement>('main > section:first-of-type > img, #cta > img, main > section:not(#vehicle) .brackets > img, .mcard-img')];
-  par.forEach(i=>{if(i.closest('#cta'))i.style.scale='1.15';else if(!i.closest('main > section:first-of-type')&&!i.classList.contains('mcard-img'))i.style.scale='1.14';i.setAttribute('data-parallax','')});
+  par.forEach(i=>{if(i.closest('#cta'))i.style.scale='1.2';else if(!i.classList.contains('mcard-img'))i.style.scale='1.2';i.setAttribute('data-parallax','')});
   const tick=()=>{par.forEach(img=>{const s=img.parentElement!.getBoundingClientRect();
-    if(s.bottom<0||s.top>innerHeight)return;const p=Math.max(-1,Math.min(1,(s.top+s.height/2-innerHeight/2)/innerHeight));img.style.translate=`0 ${p*-6}%`})};
+    if(s.bottom<0||s.top>innerHeight)return;const p=Math.max(-1,Math.min(1,(s.top+s.height/2-innerHeight/2)/innerHeight));img.style.translate=`0 ${p*-9}%`})};
   lenis.on('scroll',tick);tick();
 })();
 
-
-// ---- intro: preloader countdown -> hero entrance ----
-(()=>{
-  const root=document.documentElement,pl=document.getElementById('preloader');
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // tag hero pieces: header chrome, breadcrumb items one by one, then eyebrow, title, copy, buttons
-  const hero=document.querySelector('main > section')!;
-  let d=0;const step=(el:Element|null,kind='',gap=160)=>{if(!el)return;el.setAttribute('data-hero',kind);(el as HTMLElement).style.setProperty('--d',`${d}ms`);d+=gap};
-  step(document.getElementById('livebar'),'fade',0);step(document.getElementById('site-header'),'fade',120);
-  hero.querySelectorAll('nav[aria-label="Breadcrumb"] > *').forEach(c=>step(c,'',90));
-  d+=60;
-  step(hero.querySelector('.eyebrow'),'',150);step(hero.querySelector('h1'),'h1',170);step(hero.querySelector('p'),'',130);
-  hero.querySelectorAll('.btn').forEach(b=>step(b,'',90));
-  hero.querySelector(':scope > img')?.setAttribute('data-hero','img');
-  const go=()=>{root.classList.add('hero-go');dispatchEvent(new Event('intro:done'))};
-  if(!pl||reduce){pl?.remove();go();return}
-  document.body.style.overflow='hidden';
-  const pct=document.getElementById('pl-pct')!,bar=document.getElementById('pl-bar')!,st=document.getElementById('pl-status')!;
-  // real work: hero photo, fonts, first rocket frames
-  let loaded=0;const tasks=3;const tick=()=>{loaded++};
-  const hi=hero.querySelector<HTMLImageElement>(':scope > img');
-  hi&&!hi.complete?hi.addEventListener('load',tick,{once:true}):tick();
-  document.fonts.ready.then(tick);
-  const rk=new Image();rk.onload=rk.onerror=tick;rk.src='/alpha360/f0000.png';
-  const MIN=950,t0=performance.now();let shown=0;
-  const labels=['Systems check','Fueling','Engine chill','Pressurization','Ignition'];
-  let last=performance.now();
-  const frame=()=>{
-    const now=performance.now(),dt=Math.min(600,now-last);last=now; // frame-rate independent easing
-    const t=Math.min(1,(now-t0)/MIN),time=1-Math.pow(1-t,2.2),real=loaded/tasks;
-    const target=Math.min(time,real<1?Math.min(.9,real):1);
-    shown+= (target-shown)*(1-Math.exp(-dt/70)); if(target>=1&&shown>.995)shown=1;
-    bar.style.transform=`scaleX(${shown})`;pct.textContent=String(Math.round(shown*100)).padStart(3,'0')+'%';
-    st.textContent=shown>=1?'Liftoff':labels[Math.min(labels.length-1,Math.floor(shown*labels.length))];
-    if(shown<1){requestAnimationFrame(frame);return}
-    setTimeout(()=>{pl.classList.add('done');document.body.style.overflow='';go();setTimeout(()=>pl.remove(),1100)},60); // hero starts while the black screen is still fading, no hard cut
-  };
-  requestAnimationFrame(frame);
-})();
 
 // ---- Vehicle: numbers + labels scramble in when their row scrolls into view; tooltips on hover ----
 (()=>{
@@ -158,39 +117,6 @@ document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(c=>{
   btns.forEach(b=>b.addEventListener('click',()=>{const step=cards[1].offsetLeft-cards[0].offsetLeft;tr.scrollBy({left:step*+b.dataset.car!,behavior:'smooth'})}));
   tr.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
 });
-// ---- feature panels: desktop = the photo column widens to full-bleed as you scroll (text becomes a glass card); phones = simple reveal ----
-(()=>{
-  const panels=[...document.querySelectorAll<HTMLElement>('[data-fpanel]')];if(!panels.length)return;
-  const desk=()=>matchMedia('(min-width:1024px)').matches,sm=(t:number)=>t*t*(3-2*t),cl=(v:number)=>Math.max(0,Math.min(1,v));
-  panels.forEach(el=>el.classList.add('in')); // static: no fade-in
-  const geo=new Map<HTMLElement,{l:number,r:number}>();
-  const measure=()=>panels.forEach(el=>{
-    const w=el.querySelector<HTMLElement>('.fp-in')!,cs=getComputedStyle(w),r=w.getBoundingClientRect(),L=r.left+parseFloat(cs.paddingLeft),R=r.right-parseFloat(cs.paddingRight),gap=80,col=(R-L-gap)/2,vw=document.documentElement.clientWidth;
-    geo.set(el,el.classList.contains('is-right')?{l:L+col+gap,r:vw-R}:{l:L,r:vw-(L+col)});
-  });
-  // scroll-driven, eased with a little inertia so it never snaps; starts as the panel enters the screen
-  const cur=new Map<HTMLElement,number>(),curE=new Map<HTMLElement,number>();
-  const run=()=>{
-    if(!desk()){panels.forEach(el=>{el.style.removeProperty('--p');el.style.removeProperty('--e');['ct','cr','cb','cl'].forEach(k=>el.style.removeProperty('--'+k))});return}
-    const vh=innerHeight;
-    panels.forEach(el=>{
-      const g=geo.get(el);if(!g)return;const r=el.getBoundingClientRect();if(r.bottom<-50||r.top>vh+50)return;
-      const D=vh*.55+.38*(r.height-vh),tgt=cl((vh*.55-r.top)/D);
-      let c=cur.get(el)??tgt;c+=(tgt-c)*.14;if(Math.abs(tgt-c)<.0005)c=tgt;cur.set(el,c);
-      const p=c*c*c*(c*(c*6-15)+10);
-      // exit: once the sticky stage starts to leave, the photo eases back in (narrows, fades, drifts) instead of being cut off by the next panel
-      const eT=sm(cl((vh-r.bottom)/(vh*.75)));let e=curE.get(el)??eT;e+=(eT-e)*.14;if(Math.abs(eT-e)<.0005)e=eT;curE.set(el,e);
-      const vw=document.documentElement.clientWidth;
-      el.style.setProperty('--p',p.toFixed(4));el.style.setProperty('--e',e.toFixed(4));
-      el.style.setProperty('--cl',(g.l*(1-p)+vw*.05*e).toFixed(1)+'px');el.style.setProperty('--cr',(g.r*(1-p)+vw*.05*e).toFixed(1)+'px');
-      el.style.setProperty('--ct',(vh*.17*(1-p)+vh*.1*e).toFixed(1)+'px');el.style.setProperty('--cb',(vh*.17*(1-p)+vh*.1*e).toFixed(1)+'px');
-    });
-  };
-  const loop=()=>{run();requestAnimationFrame(loop)};
-  const all=()=>{measure();run()};
-  addEventListener('resize',all);addEventListener('load',all);all();requestAnimationFrame(loop);
-})();
-
 // ---- mobile spec accordion: one open at a time ----
 (()=>{
   const mq=matchMedia('(max-width: 1023px)');
