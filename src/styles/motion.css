@@ -113,3 +113,10 @@ html.embed .ver-toggle,html.embed .mob-frame{display:none}
 
 /* Version B hover language: footer links rest at .7 and go to 1;  */
 .f-link{opacity:.7;transition:opacity .2s}.f-link:hover,.f-link:focus-visible{opacity:1}
+
+/* plus -> minus morph used by accordions (spec rows + mobile menu) */
+.acc-i{position:relative;width:14px;height:14px;flex:none}
+.acc-i i{position:absolute;left:0;right:0;top:50%;height:1.5px;margin-top:-.75px;background:currentColor;transition:transform .4s var(--ease-out)}
+.acc-i i:last-child{transform:rotate(90deg)}
+[open]>summary .acc-i i:last-child{transform:rotate(180deg) scaleX(0)}
+[open]>summary .acc-i i:first-child{transform:rotate(180deg)}

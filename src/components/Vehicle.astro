@@ -139,6 +139,7 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
   .hot{position:absolute;left:calc(100% + 10px);width:28px;height:28px;display:grid;place-items:center;background:#000;border:1px solid var(--border-strong);color:var(--primary);
     translate:-50% -50%;scale:calc(1 / var(--s,1));transition:background .25s,color .25s;z-index:2}
   .hot:hover{background:var(--primary);color:#000}
+  .hot::before{content:"";position:absolute;inset:-8px} /* 44px hit area, look unchanged */
   /* detail card: grows out of its "+" as one element */
   .veh-card{position:absolute;z-index:5;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;opacity:0;background:var(--card);border:1px solid var(--border);pointer-events:auto;--ci:1}
   .veh-card-in{position:absolute;left:0;top:0;padding:28px 32px 20px;display:grid;gap:16px;opacity:var(--ci)}
@@ -280,11 +281,6 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
   .acc-s::-webkit-details-marker{display:none}
   .acc[open] .acc-s{color:var(--primary)}
   /* + morphs into − : the vertical bar turns and collapses, the horizontal one stays */
-  .acc-i{position:relative;width:14px;height:14px;flex:none}
-  .acc-i i{position:absolute;left:0;right:0;top:50%;height:1.5px;margin-top:-.75px;background:currentColor;transition:transform .4s var(--ease-out)}
-  .acc-i i:last-child{transform:rotate(90deg)}
-  .acc[open] .acc-i i:last-child{transform:rotate(180deg) scaleX(0)}
-  .acc[open] .acc-i i:first-child{transform:rotate(180deg)}
   .acc-s{transition:color .3s var(--ease-out)}
   /* smooth open/close of the content (Chromium/Safari TP; elsewhere it just snaps) */
   .acc{interpolate-size:allow-keywords}
@@ -323,14 +319,14 @@ const secId = variant === 'v1' ? 'vehicle' : 'vehicle-v2';
     /* bottom sheet typography: compact on phones (V1 panel + V2 card) */
     .veh-panel:not([data-step="0"]),.veh-card{padding-top:14px}
     .veh-card .veh-card-t,.veh-panel:not([data-step="0"]) h3{font-size:16px;line-height:1.2;margin-bottom:8px}
-    .veh-card .veh-card-p,.veh-panel:not([data-step="0"]) p{font-size:12.5px;line-height:1.4;margin-bottom:10px}
+    .veh-card .veh-card-p,.veh-panel:not([data-step="0"]) p{font-size:14px;line-height:1.4;margin-bottom:10px}
     .veh-card .sval{font-size:15px}
-    .veh-card .srow .label,.veh-panel:not([data-step="0"]) .label{font-size:10px}
+    .veh-card .srow .label,.veh-panel:not([data-step="0"]) .label{font-size:11px}
     .veh-panel:not([data-step="0"]) b.label{font-size:11px}
     .veh-card .srow,.veh-panel:not([data-step="0"]) .py-2\.5{padding-block:6px}
     .veh-card-in{gap:8px}
-    .veh-nav-b button{height:28px;font-size:10px;padding:0 8px}
-    .veh-sheet-x{width:28px;height:28px}
+    .veh-nav-b button{height:36px;font-size:11px;padding:0 10px}
+    .veh-sheet-x{width:36px;height:36px}
     .veh-frame{display:none}
     .veh-card{clip-path:none}.veh-card::after{display:none}
     .veh-sheet-x{display:grid;place-items:center;position:absolute;top:14px;right:var(--margin);width:32px;height:32px;border:1px solid var(--border-strong);background:#000;color:#fff;z-index:2}

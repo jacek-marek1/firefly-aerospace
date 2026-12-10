@@ -34,7 +34,7 @@ const word = 'FIREFLY'.split('');
         </form>
       </div>
       <div class="f-cols grid md:grid-cols-3 xl:grid-cols-5 gap-x-5 gap-y-10 content-start xl:pt-2">
-        {cols.map(([h,l])=>(<div><h5 class="label l-sm text-white/55 mb-6">{h}</h5><ul class="grid gap-3.5">{l.map(([x,ext])=><li><a href="#" class="f-link text-[15px] text-white inline-flex items-center gap-2">{x}{ext&&<Icon n="arrow_outward"/>}</a></li>)}</ul></div>))}
+        {cols.map(([h,l])=>(<div><h5 class="label l-sm text-white/55 mb-6">{h}</h5><ul class="grid gap-0 md:gap-3">{l.map(([x,ext])=><li><a href="#" class="f-link text-[15px] text-white inline-flex items-center gap-2">{x}{ext&&<Icon n="arrow_outward"/>}</a></li>)}</ul></div>))}
       </div>
     </div>
 
@@ -54,6 +54,7 @@ const word = 'FIREFLY'.split('');
   </div>
 </footer>
 <style>
+  @media(max-width:767px){.f-link{min-height:40px}}
   @media(max-width:639px){[data-newsletter] :global(.btn-w){display:block}}
   /* mobile: two balanced columns (Launch/Spacecraft/AI Solutions | Company/More) so there is no hole under a short column */
   @media(max-width:767px){.f-cols{display:block;columns:2;column-gap:20px}.f-cols>div{break-inside:avoid;margin-bottom:40px}}

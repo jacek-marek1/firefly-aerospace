@@ -11,6 +11,22 @@ document.addEventListener('click',e=>{if(!(e.target as HTMLElement).closest('.me
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 const hdr=document.getElementById('site-header');
 const solid=()=>hdr?.classList.toggle('is-solid',scrollY>24);solid();addEventListener('scroll',solid,{passive:true});
+// mobile menu: hamburger -> full-height glass sheet, one section open at a time
+(()=>{
+  const btn=document.querySelector<HTMLButtonElement>('.burger'),mm=document.getElementById('mobile-menu');if(!btn||!mm)return;
+  const set=(on:boolean)=>{
+    if(on){const h=hdr?.getBoundingClientRect().bottom??72;mm.style.setProperty('--mm-top',Math.max(0,h)+'px')}
+    mm.classList.toggle('is-open',on);mm.toggleAttribute('inert',!on);mm.setAttribute('aria-hidden',String(!on));
+    btn.setAttribute('aria-expanded',String(on));document.documentElement.classList.toggle('mm-open',on);
+    const l=(window as any).__lenis;on?l?.stop():l?.start();
+    if(!on)mm.querySelectorAll<HTMLDetailsElement>('details').forEach(d=>d.open=false)};
+  btn.addEventListener('click',()=>set(!mm.classList.contains('is-open')));
+  mm.addEventListener('click',e=>{if((e.target as HTMLElement).closest('a'))set(false)});
+  const acc=[...mm.querySelectorAll<HTMLDetailsElement>('details')];
+  acc.forEach(d=>d.addEventListener('toggle',()=>{if(d.open)acc.forEach(o=>{if(o!==d)o.open=false})}));
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&mm.classList.contains('is-open'))set(false)});
+  matchMedia('(min-width: 1024px)').addEventListener('change',e=>{if(e.matches)set(false)});
+})();
 // newsletter
 document.querySelectorAll<HTMLFormElement>('[data-newsletter]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();f.querySelector<HTMLElement>('.nl-done')!.hidden=false}));
 // ---- smooth scroll + reveal + parallax ----

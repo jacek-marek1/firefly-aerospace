@@ -40,8 +40,13 @@ h1,h2,h3,h4,.display,.h-lg,.h-sm,.t-sm{text-transform:uppercase}
 @media(max-width:767px){
   .d-2xl{font-size:clamp(38px,12vw,48px)}.d-xl{font-size:clamp(32px,10vw,40px)}.d-lg{font-size:30px}.d-md{font-size:28px}.d-sm{font-size:26px}.d-xs{font-size:22px}
   .h-lg{font-size:22px}.h-sm{font-size:16px}.t-sm{font-size:18px}
-  .body-lg{font-size:16px;line-height:1.55}.body-md{font-size:15px;line-height:1.55}.body-xs{font-size:13px}
-  .l-lg{font-size:12px}.l-md{font-size:11px}.l-sm{font-size:10.5px}.l-xs{font-size:10px}
+  .body-lg{font-size:16px;line-height:1.55}.body-md{font-size:15px;line-height:1.55}.body-xs{font-size:14px}
+  .l-lg{font-size:12px}
+  /* DS: H2 = display/xs on phones, one size for every section title (hero H1 keeps display/sm) */
+  main h2.display,main h2.display.d-2xl,main h2.display.d-xl,main h2.display.d-sm,main h2.display.d-xs{font-size:28px;line-height:1}
+  /* touch targets: >=36px hit areas without changing the look */
+  #site-header button[aria-label="Menu"]{padding:10px;margin:-10px}
+  nav[aria-label="Breadcrumb"] a{padding-block:12px;margin-block:-12px}.l-md{font-size:11px}.l-sm{font-size:11px}.l-xs{font-size:10px}
 }
 
 /* eyebrow */
