@@ -204,8 +204,8 @@ function init(sec: HTMLElement) {
           // V1: card in the right column unfolds from the "+" point; a pointer line links them
           const pr = p.getBoundingClientRect(), px = hr.left + hr.width / 2, py = hr.top + hr.height / 2;
           p.style.visibility = 'visible'; p.style.opacity = String(Math.min(1, k[i] * 2.5));
-          { // unfold from the "+" point as a rectangle with the bottom-right corner cut
-            const x0 = (px - pr.left) * c, x1 = pr.width - (pr.right - px) * c, y0 = (py - pr.top) * c, y1 = pr.height - (pr.bottom - py) * c, cc = Math.min(24, (x1 - x0) / 2, (y1 - y0) / 2);
+          { // unfold from the "+" point as a plain rectangle
+            const x0 = (px - pr.left) * c, x1 = pr.width - (pr.right - px) * c, y0 = (py - pr.top) * c, y1 = pr.height - (pr.bottom - py) * c, cc = 0;
             p.style.clipPath = `polygon(${x0.toFixed(1)}px ${y0.toFixed(1)}px,${x1.toFixed(1)}px ${y0.toFixed(1)}px,${x1.toFixed(1)}px ${(y1 - cc).toFixed(1)}px,${(x1 - cc).toFixed(1)}px ${y1.toFixed(1)}px,${x0.toFixed(1)}px ${y1.toFixed(1)}px)`;
           }
         }
@@ -229,7 +229,7 @@ function init(sec: HTMLElement) {
           // card border: grows from the pointer point and wraps both ways round the card, meeting on the far side
           if (bA && bB) {
             const L = pr.left - cr.left, R = pr.right - cr.left, T = pr.top - cr.top, B = pr.bottom - cr.top, prox = smooth(clamp(1 - Math.abs(camT - n) / .5)), f = (.5 * prox).toFixed(4); // scroll-driven: 0 as the stage enters, 1 once the camera has landed on it
-            const ch = 24; bA.setAttribute('d', `M${L} ${y2}V${T}H${R}V${B - ch}L${R - ch} ${B}H${L}V${y2}`); bB.setAttribute('d', `M${L} ${y2}V${B}H${R - ch}L${R} ${B - ch}V${T}H${L}V${y2}`);
+            const ch = 0; bA.setAttribute('d', `M${L} ${y2}V${T}H${R}V${B - ch}L${R - ch} ${B}H${L}V${y2}`); bB.setAttribute('d', `M${L} ${y2}V${B}H${R - ch}L${R} ${B - ch}V${T}H${L}V${y2}`);
             bA.style.strokeDasharray = bB.style.strokeDasharray = `${f} 2`;
             const t = smooth(clamp((prox - .88) / .12)), col = `rgb(${(208 + 47 * t).toFixed(0)} ${(223 + 32 * t).toFixed(0)} ${(255 * t).toFixed(0)} / ${(1 - .78 * t).toFixed(2)})`; // accent while drawing → settles to the grey stroke when the ends meet
             bA.style.stroke = bB.style.stroke = col;
