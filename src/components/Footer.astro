@@ -25,10 +25,10 @@ const word = 'FIREFLY'.split('');
         <form data-newsletter class="max-w-[541px]">
           <span class="label l-sm text-white/55">Newsletter</span>
           <h3 class="font-sans font-medium text-[22px] leading-[1.2] tracking-[-.01em] mt-4 mb-5">Get Firefly news in your inbox</h3>
-          <div class="flex gap-3">
+          <div class="flex flex-col sm:flex-row gap-3">
             <label class="sr-only" for="nl">Email</label>
-            <input id="nl" type="email" required placeholder="Email" class="focus-brackets flex-1 min-w-0 h-[51px] bg-transparent border border-[var(--border-strong)] px-5 text-sm placeholder:text-white/55">
-            <Button variant="secondary" size="lg" class="!px-6">Subscribe</Button>
+            <input id="nl" type="email" required placeholder="Email" class="focus-brackets w-full sm:flex-1 min-w-0 h-[51px] bg-transparent border border-[var(--border-strong)] px-5 text-sm placeholder:text-white/55">
+            <Button variant="secondary" size="lg" class="!px-6 w-full sm:w-auto">Subscribe</Button>
           </div>
           <p hidden class="nl-done label l-sm text-primary mt-3">Thanks, you're subscribed. (Prototype: nothing was sent.)</p>
         </form>
@@ -54,6 +54,7 @@ const word = 'FIREFLY'.split('');
   </div>
 </footer>
 <style>
+  @media(max-width:639px){[data-newsletter] :global(.btn-w){display:block}}
   /* mobile: two balanced columns (Launch/Spacecraft/AI Solutions | Company/More) so there is no hole under a short column */
   @media(max-width:767px){.f-cols{display:block;columns:2;column-gap:20px}.f-cols>div{break-inside:avoid;margin-bottom:40px}}
   .flag{background:
